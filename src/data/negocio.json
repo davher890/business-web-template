@@ -1,6 +1,6 @@
 {
   "web": {
-    "url": "https://peluqueria-ejemplo.es",
+    "url": "https://business-web-template-3nu.pages.dev",
     "paquete": "negocio",
     "idioma": "es"
   },
@@ -69,7 +69,7 @@
     "asunto": "Nuevo mensaje desde la web de Peluquería Ejemplo"
   },
   "analytics": {
-    "cloudflareToken": ""
+    "cloudflareToken": "90b97dd2bcc640f4bfd0e9a1f986efcb"
   },
   "legal": {
     "titular": "Nombre Apellido Ejemplo",
