@@ -2,7 +2,7 @@
   "web": {
     "url": "https://business-web-template-3nu.pages.dev",
     "paquete": "negocio",
-    "idioma": "es",
+    "idiomas": ["es", "en"],
     "muestra": false
   },
   "negocio": {

@@ -1,8 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import { c, telHref, waHref } from '../lib/negocio';
+import { contexto } from '../lib/negocio';
+// Una sola 404 para toda la web, en el idioma principal.
+const { c, telHref, waHref } = contexto();
 ---
-<Base titulo="Página no encontrada" noindex>
+<Base titulo="Página no encontrada" noindex traducible={false}>
   <section class="seccion">
     <div class="contenedor">
       <h1>Esta página no existe</h1>

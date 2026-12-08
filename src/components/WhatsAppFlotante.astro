@@ -1,9 +1,10 @@
 ---
-import { waHref } from '../lib/negocio';
+import { ctx } from '../lib/negocio';
 import { iconos } from './Iconos';
+const { t, waHref } = ctx(Astro);
 ---
 {waHref && (
-  <a class="wa-flotante" href={waHref} rel="noopener" target="_blank" aria-label="Escríbenos por WhatsApp (se abre en otra pestaña)" set:html={iconos.whatsapp} />
+  <a class="wa-flotante" href={waHref} rel="noopener" target="_blank" aria-label={`${t.escribenosWhatsapp} ${t.nuevaPestana}`} set:html={iconos.whatsapp} />
 )}
 
 <style>

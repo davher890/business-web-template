@@ -1,11 +1,12 @@
 ---
-import { n } from '../lib/negocio';
+import { ctx } from '../lib/negocio';
+const { n, t } = ctx(Astro);
 const preguntas = n.preguntas ?? [];
 ---
 {preguntas.length > 0 && (
   <section id="preguntas" class="seccion" aria-labelledby="preguntas-titulo">
     <div class="contenedor">
-      <h2 id="preguntas-titulo">Preguntas frecuentes</h2>
+      <h2 id="preguntas-titulo">{t.preguntas}</h2>
       <div class="preguntas">
         {preguntas.map((p) => (
           <details class="tarjeta">

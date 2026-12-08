@@ -3,18 +3,26 @@ import '../styles/global.css';
 import Cabecera from '../components/Cabecera.astro';
 import Pie from '../components/Pie.astro';
 import WhatsAppFlotante from '../components/WhatsAppFlotante.astro';
-import { n, c, esMuestra } from '../lib/negocio';
+import { ctx, idiomas, idiomaPrincipal, multiidioma, ruta, rutaSinIdioma } from '../lib/negocio';
+import { textos } from '../i18n/textos';
 
 interface Props {
   titulo?: string;
   descripcion?: string;
   noindex?: boolean;
+  /** false en páginas que solo existen en el idioma principal (p. ej. las legales). */
+  traducible?: boolean;
 }
 
-const { titulo, descripcion = n.negocio.descripcion, noindex = false } = Astro.props;
+const { n, c, t, lang, esMuestra } = ctx(Astro);
+const { titulo, descripcion = n.negocio.descripcion, noindex = false, traducible = true } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} | ${n.negocio.nombre}` : `${n.negocio.nombre} · ${n.negocio.eslogan}`;
 const canonica = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/', Astro.site);
 const imagenOg = n.negocio.fotoPortada ? new URL(n.negocio.fotoPortada, Astro.site).href : undefined;
+const base = rutaSinIdioma(Astro.url);
+const alternativas = multiidioma && traducible
+  ? idiomas.map((i) => ({ lang: i, href: new URL(ruta(base, i), Astro.site).href }))
+  : [];
 
 const e = n.estilo;
 const variables = `:root{--primario:${e.primario};--primario-texto:${e.primarioTexto};--acento:${e.acento};--fondo:${e.fondo};--fondo-alt:${e.fondoAlt};--texto:${e.texto};--fuente-titulos:${e.fuenteTitulos};--fuente-texto:${e.fuenteTexto};}`;
@@ -24,7 +32,8 @@ const jsonLd = {
   '@type': n.negocio.tipoSchema || 'LocalBusiness',
   name: n.negocio.nombre,
   description: n.negocio.descripcion,
-  url: n.web.url,
+  url: new URL(ruta('/', lang), Astro.site).href,
+  ...(multiidioma && { availableLanguage: idiomas }),
   ...(n.negocio.logo && { logo: new URL(n.negocio.logo, Astro.site).href }),
   ...(imagenOg && { image: imagenOg }),
   ...(c.telefono && { telephone: c.telefono }),
@@ -43,19 +52,26 @@ const jsonLd = {
 };
 ---
 <!doctype html>
-<html lang={n.web.idioma || 'es'}>
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{tituloCompleto}</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={canonica.href} />
+    {alternativas.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    {alternativas.length > 0 && (
+      <link rel="alternate" hreflang="x-default" href={new URL(ruta(base, idiomaPrincipal), Astro.site).href} />
+    )}
     {(noindex || esMuestra) && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content={e.primario} />
     {n.negocio.logo && <link rel="icon" href={n.negocio.logo} />}
 
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale" content={t.locale} />
+    {alternativas.filter((a) => a.lang !== lang).map((a) => (
+      <meta property="og:locale:alternate" content={(textos[a.lang] ?? textos.es).locale} />
+    ))}
     <meta property="og:site_name" content={n.negocio.nombre} />
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descripcion} />
@@ -66,7 +82,7 @@ const jsonLd = {
     <style is:inline set:html={variables}></style>
     <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)}></script>
 
-    {n.analytics.cloudflareToken && (
+    {n.analytics.cloudflareToken && !import.meta.env.DEV && (
       <script
         is:inline
         defer
@@ -76,13 +92,9 @@ const jsonLd = {
     )}
   </head>
   <body>
-    <a class="saltar" href="#contenido">Saltar al contenido</a>
-    {esMuestra && (
-      <p class="banda-muestra" role="note">
-        Web de muestra: propuesta de diseño para {n.negocio.nombre}. No es la web oficial del negocio.
-      </p>
-    )}
-    <Cabecera />
+    <a class="saltar" href="#contenido">{t.saltar}</a>
+    {esMuestra && <p class="banda-muestra" role="note">{t.muestra(n.negocio.nombre)}</p>}
+    <Cabecera traducible={traducible} />
     <main id="contenido">
       <slot />
     </main>

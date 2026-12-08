@@ -1,5 +1,6 @@
 ---
-import { n, tieneCarta } from '../lib/negocio';
+import { ctx } from '../lib/negocio';
+const { n, t, tieneCarta } = ctx(Astro);
 interface Props { nivel?: 'h1' | 'h2' }
 const { nivel = 'h2' } = Astro.props;
 const Titulo = nivel;
@@ -8,7 +9,7 @@ const secciones = (n.carta ?? []).filter((s) => s.platos?.length);
 {tieneCarta && (
   <section id="carta" class="seccion seccion--alt" aria-labelledby="carta-titulo">
     <div class="contenedor">
-      <Titulo id="carta-titulo">Carta</Titulo>
+      <Titulo id="carta-titulo">{t.carta}</Titulo>
       <div class="carta">
         {secciones.map((s) => (
           <div>

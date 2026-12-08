@@ -1,9 +1,10 @@
 ---
-import { n } from '../lib/negocio';
+import { ctx } from '../lib/negocio';
+const { n, t } = ctx(Astro);
 const destacados = n.destacados ?? [];
 ---
 {destacados.length > 0 && (
-  <section class="destacados" aria-label="Por qué elegirnos">
+  <section class="destacados" aria-label={t.porQue}>
     <ul class="contenedor">
       {destacados.map((d) => <li>{d}</li>)}
     </ul>

@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { ctx } from '../lib/negocio';
+const { n, t, ruta } = ctx(Astro);
+---
+<Base titulo={t.graciasPagina} noindex>
+  <section class="seccion">
+    <div class="contenedor">
+      <h1>{t.graciasTitulo}</h1>
+      <p>{t.graciasTexto(n.negocio.nombre)}</p>
+      <p><a class="boton" href={ruta('/')}>{t.volverInicio}</a></p>
+    </div>
+  </section>
+</Base>

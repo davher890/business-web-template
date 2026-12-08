@@ -1,13 +1,4 @@
 ---
-import Base from '../layouts/Base.astro';
-import { n } from '../lib/negocio';
+import Gracias from '../vistas/Gracias.astro';
 ---
-<Base titulo="Mensaje enviado" noindex>
-  <section class="seccion">
-    <div class="contenedor">
-      <h1>¡Gracias por escribirnos!</h1>
-      <p>Hemos recibido tu mensaje. En {n.negocio.nombre} te responderemos lo antes posible.</p>
-      <p><a class="boton" href="/">Volver al inicio</a></p>
-    </div>
-  </section>
-</Base>
+<Gracias />

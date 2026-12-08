@@ -1,0 +1,13 @@
+---
+// Copia de la página del idioma principal para cada idioma de web.idiomas (salvo el primero).
+import { idiomasExtra } from '../../lib/negocio';
+export function getStaticPaths() {
+  return idiomasExtra.map((idioma) => ({ params: { idioma } }));
+}
+// Página propia solo en el paquete "negocio". En "basico" redirige al ancla de la portada.
+import Galeria from '../../vistas/Galeria.astro';
+import { ctx } from '../../lib/negocio';
+const { esNegocio, tieneGaleria, ruta } = ctx(Astro);
+if (!esNegocio || !tieneGaleria) return Astro.redirect(ruta(tieneGaleria ? '/#galeria' : '/'));
+---
+<Galeria />

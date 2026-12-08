@@ -1,5 +1,6 @@
 ---
-import { n, tieneGaleria, esNegocio } from '../lib/negocio';
+import { ctx } from '../lib/negocio';
+const { n, t, tieneGaleria, esNegocio, ruta } = ctx(Astro);
 interface Props { limite?: number; nivel?: 'h1' | 'h2' }
 const { limite, nivel = 'h2' } = Astro.props;
 const Titulo = nivel;
@@ -10,13 +11,13 @@ const hayMas = esNegocio && limite !== undefined && todas.length > limite;
 {tieneGaleria && (
   <section id="galeria" class="seccion" aria-labelledby="galeria-titulo">
     <div class="contenedor">
-      <Titulo id="galeria-titulo">Galería</Titulo>
+      <Titulo id="galeria-titulo">{t.galeria}</Titulo>
       <ul class="galeria">
         {fotos.map((f) => (
           <li><img src={f.src} alt={f.alt} width="800" height="600" loading="lazy" decoding="async" /></li>
         ))}
       </ul>
-      {hayMas && <p class="mas"><a class="boton boton--secundario" href="/galeria">Ver todas las fotos</a></p>}
+      {hayMas && <p class="mas"><a class="boton boton--secundario" href={ruta('/galeria')}>{t.verTodasFotos}</a></p>}
     </div>
   </section>
 )}

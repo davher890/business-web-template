@@ -24,11 +24,14 @@ npm run preview    # sirve dist/ en local para comprobarla
 
 ```
 src/data/negocio.json   ← TODO el contenido del cliente
+src/data/negocio.en.json← traducción al inglés (solo si web.idiomas incluye "en")
+src/i18n/textos.ts      ← textos fijos de la interfaz por idioma
+src/vistas/             ← contenido de cada página (compartido por todos los idiomas)
 public/fotos/           ← logo, portada y galería del cliente
 src/lib/negocio.ts      ← tipos y utilidades para leer el JSON
 src/layouts/Base.astro  ← SEO, Open Graph, JSON-LD, colores, cabecera, pie, WhatsApp
 src/components/         ← secciones (Hero, Servicios, Carta, Galeria, Horario, Ubicacion, Contacto…)
-src/pages/              ← index, servicios, galeria, contacto, gracias, aviso-legal, privacidad, sitemap.xml, robots.txt
+src/pages/              ← rutas: index, servicios, galeria, contacto, gracias (+ [idioma]/…), aviso-legal, privacidad, 404, sitemap.xml, robots.txt
 ```
 
 ### Paquetes
@@ -48,6 +51,7 @@ Las secciones opcionales (carta, galería, destacados, reservas, redes, reseñas
 2. **Edita `src/data/negocio.json`:**
    - `web.url`: dominio final con `https://` y sin barra final (se usa para canonical, sitemap y Open Graph).
    - `web.paquete`: `basico` o `negocio`.
+   - `web.idiomas`: idiomas de la web, el primero es el principal. `["es"]` = solo español (sin selector). `["es", "en"]` = español + inglés en `/en/…` con selector en la cabecera (ver sección *Idiomas*).
    - `web.muestra`: `true` mientras sea una muestra para enseñar al cliente (aviso visible y oculta a Google). **Ponlo a `false` al entregar.**
    - `negocio.tipoSchema`: tipo de [schema.org](https://schema.org/LocalBusiness) — `HairSalon`, `BarberShop`, `BeautySalon`, `Restaurant`, `BarOrPub`, `CafeOrCoffeeShop`, `Butcher`… (si dudas, `LocalBusiness`).
    - `contacto.whatsapp`: solo dígitos con prefijo `34` (ej. `34600123456`).
@@ -65,6 +69,17 @@ Las secciones opcionales (carta, galería, destacados, reservas, redes, reseñas
 4. **Comprueba en local:** `npm run dev`, revisa en móvil (herramientas de desarrollador) y después `npm run build && npm run preview`. Pasa Lighthouse en Chrome (pestaña *Lighthouse*).
 
 ---
+
+### Idiomas
+
+1. Añade el idioma en `web.idiomas` (p. ej. `["es", "en"]`). El primero no lleva prefijo (`/servicios`); los demás sí (`/en/servicios`).
+2. Crea `src/data/negocio.<idioma>.json` (p. ej. `negocio.en.json`) **solo con los textos traducidos**. Se mezcla sobre `negocio.json`:
+   - Objetos por clave: `{"negocio": {"eslogan": "…"}}` traduce solo el eslogan.
+   - Listas **posición a posición, en el mismo orden**: en `servicios`, `horario`, `galeria`, `destacados`, `preguntas`… pon un elemento por cada uno del original con los campos a traducir (lo que no pongas, como `precio`, se queda igual). Ver `negocio.en.json` de ejemplo.
+   - Si falta el fichero, el build avisa y se usan los textos del idioma principal.
+3. Los textos fijos de la interfaz (botones, menús, formulario) están en `src/i18n/textos.ts` en español e inglés. Para otro idioma (fr, de…), copia el bloque `es` y tradúcelo; si no, se verán en español.
+4. Las páginas **legales** solo existen en el idioma principal (son textos de la ley española); desde otros idiomas se enlazan marcadas como *"(in Spanish)"*. La 404 también es única.
+5. SEO: cada página lleva `hreflang` y `x-default`, `<html lang>` y `og:locale` correctos, y el sitemap incluye todas las versiones.
 
 ## 3. Desplegar en Cloudflare Pages desde GitHub
 
@@ -124,6 +139,7 @@ Notas:
 
 ## 6. Checklist antes de entregar
 
+- [ ] Si es multiidioma: `negocio.<idioma>.json` revisado por un nativo y con el mismo número/orden de servicios, horario, preguntas… que `negocio.json`.
 - [ ] Textos revisados por el cliente (nombre, eslogan, descripción, servicios, precios, horario). Sin faltas.
 - [ ] `web.url` con el dominio final; `paquete` correcto; **`muestra: false`**.
 - [ ] Fotos reales del cliente, comprimidas, con `alt` descriptivo; sin marcadores de ejemplo.

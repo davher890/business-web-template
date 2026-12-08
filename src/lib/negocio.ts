@@ -1,5 +1,7 @@
-// Acceso tipado al contenido del cliente. Todo sale de src/data/negocio.json.
-import datos from '../data/negocio.json';
+// Acceso tipado al contenido del cliente. Todo sale de src/data/negocio.json
+// y, para cada idioma extra, de src/data/negocio.<idioma>.json (solo los textos traducidos).
+import base from '../data/negocio.json';
+import { textos, type Textos } from '../i18n/textos';
 
 export interface Servicio { nombre: string; descripcion?: string; precio?: string }
 export interface Plato { nombre: string; descripcion?: string; precio?: string }
@@ -7,7 +9,7 @@ export interface SeccionCarta { seccion: string; platos: Plato[] }
 export interface Foto { src: string; alt: string }
 
 export interface Negocio {
-  web: { url: string; paquete: 'basico' | 'negocio'; idioma: string; muestra?: boolean };
+  web: { url: string; paquete: 'basico' | 'negocio'; idiomas?: string[]; idioma?: string; muestra?: boolean };
   negocio: {
     nombre: string; eslogan: string; descripcion: string; tipoSchema: string;
     logo?: string; fotoPortada?: string;
@@ -34,37 +36,113 @@ export interface Negocio {
   legal: { titular: string; nif: string; domicilio: string; email: string; registroMercantil?: string };
 }
 
-export const n = datos as Negocio;
-export const c = n.contacto;
+const datosBase = base as unknown as Negocio;
 
-export const esNegocio = n.web.paquete === 'negocio';
-/** Web de muestra para enseñar a un posible cliente: aviso visible + noindex en todo. */
-export const esMuestra = n.web.muestra === true;
+// ---------- Idiomas ----------
+/** El primero es el principal (sin prefijo en la URL); el resto van en /<idioma>/… */
+export const idiomas: string[] = datosBase.web.idiomas?.length ? datosBase.web.idiomas : [datosBase.web.idioma || 'es'];
+export const idiomaPrincipal = idiomas[0];
+export const idiomasExtra = idiomas.slice(1);
+export const multiidioma = idiomas.length > 1;
 
-export const tieneCarta = (n.carta ?? []).some((s) => s.platos?.length);
-export const tieneGaleria = (n.galeria ?? []).length > 0;
-export const tieneServicios = n.servicios.length > 0;
-export const tieneRedes = Boolean(c.instagram || c.facebook);
+const traducciones = import.meta.glob<{ default: unknown }>('../data/negocio.*.json', { eager: true });
 
-export const direccionCompleta = [c.direccion, `${c.codigoPostal} ${c.ciudad}`].filter(Boolean).join(', ');
-
-export const telHref = c.telefono ? `tel:${c.telefono.replace(/[^\d+]/g, '')}` : '';
-export const waHref = c.whatsapp
-  ? `https://wa.me/${c.whatsapp.replace(/\D/g, '')}${c.mensajeWhatsapp ? `?text=${encodeURIComponent(c.mensajeWhatsapp)}` : ''}`
-  : '';
-export const mapaEmbed = `https://www.google.com/maps?q=${encodeURIComponent(`${n.negocio.nombre}, ${direccionCompleta}`)}&output=embed`;
-export const mapaEnlace = c.googleMaps || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccionCompleta)}`;
-
-/** Enlace de navegación: ancla en "basico", página propia en "negocio". */
-export function enlace(seccion: 'servicios' | 'galeria' | 'contacto' | 'horario' | 'ubicacion'): string {
-  const conPagina = ['servicios', 'galeria', 'contacto'];
-  return esNegocio && conPagina.includes(seccion) ? `/${seccion}` : `/#${seccion}`;
+/** Mezcla la traducción sobre el original: objetos por clave y listas posición a posición. */
+function mezclar<T>(original: T, traduccion: unknown): T {
+  if (traduccion === undefined || traduccion === null) return original;
+  if (Array.isArray(original)) {
+    if (!Array.isArray(traduccion)) return original;
+    return original.map((v, i) => mezclar(v, traduccion[i])) as T;
+  }
+  if (typeof original === 'object' && original !== null) {
+    if (typeof traduccion !== 'object') return original;
+    const res: Record<string, unknown> = { ...(original as Record<string, unknown>) };
+    for (const [k, v] of Object.entries(traduccion as Record<string, unknown>)) {
+      res[k] = k in res ? mezclar(res[k], v) : v;
+    }
+    return res as T;
+  }
+  return (typeof traduccion === typeof original ? traduccion : original) as T;
 }
 
-export const navegacion = [
-  { texto: 'Inicio', href: '/' },
-  ...(tieneServicios || tieneCarta ? [{ texto: tieneCarta && !tieneServicios ? 'Carta' : 'Servicios', href: enlace('servicios') }] : []),
-  ...(tieneGaleria ? [{ texto: 'Galería', href: enlace('galeria') }] : []),
-  { texto: 'Horario', href: enlace('horario') },
-  { texto: 'Contacto', href: enlace('contacto') },
-];
+/** Idioma de la página según su URL: /en/... → "en"; el resto → idioma principal. */
+export function idiomaDeUrl(url: URL): string {
+  const primero = url.pathname.split('/')[1]?.replace(/\.html$/, '');
+  return idiomasExtra.includes(primero) ? primero : idiomaPrincipal;
+}
+
+/** Quita el prefijo de idioma: /en/servicios → /servicios. */
+export function rutaSinIdioma(url: URL): string {
+  const limpia = url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+  const lang = idiomaDeUrl(url);
+  if (lang === idiomaPrincipal) return limpia;
+  return limpia.slice(lang.length + 1) || '/';
+}
+
+/** Ruta de una página en un idioma: ruta('/servicios', 'en') → /en/servicios. Acepta anclas (/#horario). */
+export function ruta(path: string, lang: string): string {
+  if (lang === idiomaPrincipal) return path;
+  if (path === '/') return `/${lang}`;
+  if (path.startsWith('/#')) return `/${lang}${path.slice(1)}`;
+  return `/${lang}${path}`;
+}
+
+// ---------- Contexto por idioma ----------
+function crearContexto(lang: string) {
+  const fichero = traducciones[`../data/negocio.${lang}.json`];
+  if (lang !== idiomaPrincipal && !fichero) {
+    console.warn(`[i18n] Falta src/data/negocio.${lang}.json: se usarán los textos de ${idiomaPrincipal}.`);
+  }
+  const n = lang === idiomaPrincipal ? datosBase : mezclar(datosBase, fichero?.default);
+  const c = n.contacto;
+  const t: Textos = textos[lang] ?? textos.es;
+
+  const esNegocio = n.web.paquete === 'negocio';
+  const tieneCarta = (n.carta ?? []).some((s) => s.platos?.length);
+  const tieneGaleria = (n.galeria ?? []).length > 0;
+  const tieneServicios = n.servicios.length > 0;
+  const direccionCompleta = [c.direccion, `${c.codigoPostal} ${c.ciudad}`].filter(Boolean).join(', ');
+
+  /** Enlace de navegación: ancla en "basico", página propia en "negocio". */
+  const enlace = (seccion: 'servicios' | 'galeria' | 'contacto' | 'horario' | 'ubicacion') =>
+    ruta(esNegocio && ['servicios', 'galeria', 'contacto'].includes(seccion) ? `/${seccion}` : `/#${seccion}`, lang);
+
+  return {
+    lang, n, c, t,
+    ruta: (path: string) => ruta(path, lang),
+    esNegocio,
+    /** Web de muestra para enseñar a un posible cliente: aviso visible + noindex en todo. */
+    esMuestra: n.web.muestra === true,
+    tieneCarta, tieneGaleria, tieneServicios,
+    tieneRedes: Boolean(c.instagram || c.facebook),
+    direccionCompleta,
+    telHref: c.telefono ? `tel:${c.telefono.replace(/[^\d+]/g, '')}` : '',
+    waHref: c.whatsapp
+      ? `https://wa.me/${c.whatsapp.replace(/\D/g, '')}${c.mensajeWhatsapp ? `?text=${encodeURIComponent(c.mensajeWhatsapp)}` : ''}`
+      : '',
+    mapaEmbed: `https://www.google.com/maps?q=${encodeURIComponent(`${n.negocio.nombre}, ${direccionCompleta}`)}&output=embed&hl=${lang}`,
+    mapaEnlace: c.googleMaps || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccionCompleta)}`,
+    enlace,
+    navegacion: [
+      { texto: t.inicio, href: ruta('/', lang) },
+      ...(tieneServicios || tieneCarta ? [{ texto: tieneCarta && !tieneServicios ? t.carta : t.servicios, href: enlace('servicios') }] : []),
+      ...(tieneGaleria ? [{ texto: t.galeria, href: enlace('galeria') }] : []),
+      { texto: t.horario, href: enlace('horario') },
+      { texto: t.contacto, href: enlace('contacto') },
+    ],
+  };
+}
+
+export type Contexto = ReturnType<typeof crearContexto>;
+const cache = new Map<string, Contexto>();
+
+/** Contexto de un idioma concreto. */
+export function contexto(lang: string = idiomaPrincipal): Contexto {
+  if (!cache.has(lang)) cache.set(lang, crearContexto(lang));
+  return cache.get(lang)!;
+}
+
+/** Contexto de la página actual (uso en componentes: `const x = ctx(Astro)`). */
+export function ctx(astro: { url: URL }): Contexto {
+  return contexto(idiomaDeUrl(astro.url));
+}

@@ -1,14 +1,8 @@
 ---
 // Página propia solo en el paquete "negocio". En "basico" redirige al ancla de la portada.
-import Base from '../layouts/Base.astro';
-import Servicios from '../components/Servicios.astro';
-import Carta from '../components/Carta.astro';
-import { esNegocio, tieneServicios, tieneCarta } from '../lib/negocio';
-
-if (!esNegocio || !(tieneServicios || tieneCarta)) return Astro.redirect('/#servicios');
-const titulo = tieneServicios ? 'Servicios y precios' : 'Carta';
+import Servicios from '../vistas/Servicios.astro';
+import { ctx } from '../lib/negocio';
+const { esNegocio, tieneServicios, tieneCarta, ruta } = ctx(Astro);
+if (!esNegocio || !(tieneServicios || tieneCarta)) return Astro.redirect(ruta('/#servicios'));
 ---
-<Base titulo={titulo}>
-  {tieneServicios ? <Servicios titulo={titulo} nivel="h1" /> : null}
-  {tieneCarta ? <Carta nivel={tieneServicios ? 'h2' : 'h1'} /> : null}
-</Base>
+<Servicios />

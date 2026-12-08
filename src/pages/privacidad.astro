@@ -6,11 +6,13 @@
   (Web3Forms, Cloudflare, Google Maps, sistema de reservas…) y adapta el texto.
 */
 import Base from '../layouts/Base.astro';
-import { n } from '../lib/negocio';
+import { contexto } from '../lib/negocio';
+// Solo en el idioma principal (texto legal español).
+const { n } = contexto();
 const l = n.legal;
 const c = n.contacto;
 ---
-<Base titulo="Política de privacidad" noindex>
+<Base titulo="Política de privacidad" noindex traducible={false}>
   <section class="seccion">
     <div class="contenedor legal">
       <h1>Política de privacidad</h1>

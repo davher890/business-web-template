@@ -1,0 +1,41 @@
+{
+  "negocio": {
+    "eslogan": "Your neighbourhood hair salon in Las Tablas",
+    "descripcion": "Haircuts, colour and styling for the whole family in Las Tablas (Madrid). Friendly service, quality products and no waiting."
+  },
+  "contacto": {
+    "mensajeWhatsapp": "Hello, I would like to book an appointment at Peluquería Ejemplo."
+  },
+  "horario": [
+    { "dias": "Tuesday to Friday" },
+    { "dias": "Saturday" },
+    { "dias": "Sunday and Monday", "horas": "Closed" }
+  ],
+  "servicios": [
+    { "nombre": "Women's haircut", "descripcion": "Wash, cut and blow-dry." },
+    { "nombre": "Men's haircut", "descripcion": "Scissor or clipper cut, wash included." },
+    { "nombre": "Children's haircut", "descripcion": "Up to 12 years old." },
+    { "nombre": "Colour", "descripcion": "Full colour with ammonia-free products.", "precio": "from 35 €" },
+    { "nombre": "Highlights", "descripcion": "Highlights, balayage or babylights.", "precio": "from 50 €" },
+    { "nombre": "Event styling", "descripcion": "Updos and styling for weddings and celebrations.", "precio": "from 30 €" }
+  ],
+  "galeria": [
+    { "alt": "Inside the salon, with the styling stations" },
+    { "alt": "A finished women's haircut" },
+    { "alt": "Close-up of balayage highlights" },
+    { "alt": "Hair washing area" }
+  ],
+  "destacados": [
+    "Over 10 years in the neighbourhood",
+    "Professional ammonia-free products",
+    "Book on WhatsApp in minutes",
+    "Accessible, with a kids' corner"
+  ],
+  "preguntas": [
+    { "pregunta": "Do I need an appointment?", "respuesta": "We recommend booking on WhatsApp or online, but if we have a free slot we will see you without one." },
+    { "pregunta": "Do you cut children's hair?", "respuesta": "Yes, we offer children's haircuts for under-12s and have a corner to keep them entertained." }
+  ],
+  "formulario": {
+    "asunto": "New message from the Peluquería Ejemplo website (English)"
+  }
+}

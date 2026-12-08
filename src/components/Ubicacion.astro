@@ -1,25 +1,26 @@
 ---
-import { n, c, direccionCompleta, mapaEmbed, mapaEnlace } from '../lib/negocio';
+import { ctx } from '../lib/negocio';
 import { iconos } from './Iconos';
+const { n, c, t, direccionCompleta, mapaEmbed, mapaEnlace } = ctx(Astro);
 ---
 <section id="ubicacion" class="seccion" aria-labelledby="ubicacion-titulo">
   <div class="contenedor ubicacion">
     <div>
-      <h2 id="ubicacion-titulo">Dónde estamos</h2>
+      <h2 id="ubicacion-titulo">{t.dondeEstamos}</h2>
       <p class="direccion">
-        {direccionCompleta}{c.barrio && <><br />Barrio de {c.barrio}</>}
+        {direccionCompleta}{c.barrio && <><br />{t.barrioDe(c.barrio)}</>}
       </p>
       <div class="botones">
-        <a class="boton" href={mapaEnlace} rel="noopener" target="_blank"><Fragment set:html={iconos.mapa} />Cómo llegar</a>
+        <a class="boton" href={mapaEnlace} rel="noopener" target="_blank"><Fragment set:html={iconos.mapa} />{t.comoLlegar}</a>
         {c.resenasGoogle && (
-          <a class="boton boton--secundario" href={c.resenasGoogle} rel="noopener" target="_blank"><Fragment set:html={iconos.estrella} />Reseñas en Google</a>
+          <a class="boton boton--secundario" href={c.resenasGoogle} rel="noopener" target="_blank"><Fragment set:html={iconos.estrella} />{t.resenas}</a>
         )}
       </div>
     </div>
     <iframe
       class="mapa"
       src={mapaEmbed}
-      title={`Mapa de la ubicación de ${n.negocio.nombre}`}
+      title={t.mapaDe(n.negocio.nombre)}
       width="600"
       height="400"
       loading="lazy"

@@ -1,22 +1,24 @@
 ---
-import { n, c, telHref, waHref } from '../lib/negocio';
+import { ctx, idiomaPrincipal, ruta as rutaEn } from '../lib/negocio';
 import { iconos } from './Iconos';
 interface Props { nivel?: 'h1' | 'h2' }
 const { nivel = 'h2' } = Astro.props;
 const Titulo = nivel;
+const { n, c, t, telHref, waHref, ruta } = ctx(Astro);
+const rutaPrivacidad = rutaEn('/privacidad', idiomaPrincipal);
 const clave = n.formulario.web3formsKey;
-const urlGracias = new URL('/gracias', Astro.site).href;
+const urlGracias = new URL(ruta('/gracias'), Astro.site).href;
 ---
 <section id="contacto" class="seccion seccion--alt" aria-labelledby="contacto-titulo">
   <div class="contenedor contacto">
     <div>
-      <Titulo id="contacto-titulo">Contacto</Titulo>
-      <p>¿Tienes alguna pregunta o quieres pedir cita? Escríbenos y te respondemos lo antes posible.</p>
+      <Titulo id="contacto-titulo">{t.contacto}</Titulo>
+      <p>{t.contactoIntro}</p>
       <div class="botones">
         {c.telefono && <a class="boton" href={telHref}><Fragment set:html={iconos.telefono} />{c.telefono}</a>}
-        {waHref && <a class="boton boton--secundario" href={waHref} rel="noopener" target="_blank"><Fragment set:html={iconos.whatsapp} />WhatsApp</a>}
+        {waHref && <a class="boton boton--secundario" href={waHref} rel="noopener" target="_blank"><Fragment set:html={iconos.whatsapp} />{t.whatsapp}</a>}
       </div>
-      {c.email && <p class="email">O por correo: <a href={`mailto:${c.email}`}>{c.email}</a></p>}
+      {c.email && <p class="email">{t.porCorreo} <a href={`mailto:${c.email}`}>{c.email}</a></p>}
     </div>
 
     {(clave || import.meta.env.DEV) && (
@@ -29,26 +31,26 @@ const urlGracias = new URL('/gracias', Astro.site).href;
         <input type="checkbox" name="botcheck" class="visualmente-oculto" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
         <div class="campo">
-          <label for="f-nombre">Nombre</label>
+          <label for="f-nombre">{t.nombre}</label>
           <input id="f-nombre" name="nombre" type="text" autocomplete="name" required />
         </div>
         <div class="campo">
-          <label for="f-email">Email</label>
+          <label for="f-email">{t.email}</label>
           <input id="f-email" name="email" type="email" autocomplete="email" required />
         </div>
         <div class="campo">
-          <label for="f-telefono">Teléfono <span class="opcional">(opcional)</span></label>
+          <label for="f-telefono">{t.telefono} <span class="opcional">{t.opcional}</span></label>
           <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" />
         </div>
         <div class="campo">
-          <label for="f-mensaje">Mensaje</label>
+          <label for="f-mensaje">{t.mensaje}</label>
           <textarea id="f-mensaje" name="mensaje" required></textarea>
         </div>
         <div class="casilla">
           <input id="f-privacidad" name="privacidad" type="checkbox" value="Acepta la política de privacidad" required />
-          <label for="f-privacidad">He leído y acepto la <a href="/privacidad">política de privacidad</a>.</label>
+          <label for="f-privacidad">{t.aceptoPrivacidad[0]} <a href={rutaPrivacidad} hreflang={idiomaPrincipal}>{t.aceptoPrivacidad[1]}</a>{t.aceptoPrivacidad[2]}</label>
         </div>
-        <button class="boton" type="submit">Enviar mensaje</button>
+        <button class="boton" type="submit">{t.enviar}</button>
         {!clave && (
           <p class="aviso">Falta <code>formulario.web3formsKey</code> en <code>negocio.json</code>: sin clave el formulario no se publica. (Este aviso solo se ve en desarrollo.)</p>
         )}

@@ -1,6 +1,7 @@
 ---
-import { n, c, telHref, waHref } from '../lib/negocio';
+import { ctx } from '../lib/negocio';
 import { iconos } from './Iconos';
+const { n, c, t, telHref, waHref } = ctx(Astro);
 ---
 <section class="hero" aria-labelledby="hero-titulo">
   {n.negocio.fotoPortada && (
@@ -11,9 +12,9 @@ import { iconos } from './Iconos';
     <h1 id="hero-titulo">{n.negocio.nombre}</h1>
     <p class="hero__eslogan">{n.negocio.eslogan}</p>
     <div class="botones">
-      {c.telefono && <a class="boton boton--claro" href={telHref}><Fragment set:html={iconos.telefono} />Llamar</a>}
-      {waHref && <a class="boton boton--claro" href={waHref} rel="noopener" target="_blank"><Fragment set:html={iconos.whatsapp} />WhatsApp</a>}
-      {c.reservas && <a class="boton boton--contorno-claro" href={c.reservas} rel="noopener" target="_blank"><Fragment set:html={iconos.calendario} />Reservar cita</a>}
+      {c.telefono && <a class="boton boton--claro" href={telHref}><Fragment set:html={iconos.telefono} />{t.llamar}</a>}
+      {waHref && <a class="boton boton--claro" href={waHref} rel="noopener" target="_blank"><Fragment set:html={iconos.whatsapp} />{t.whatsapp}</a>}
+      {c.reservas && <a class="boton boton--contorno-claro" href={c.reservas} rel="noopener" target="_blank"><Fragment set:html={iconos.calendario} />{t.reservar}</a>}
     </div>
   </div>
 </section>

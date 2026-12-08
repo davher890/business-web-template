@@ -1,7 +1,10 @@
 ---
-import { n, c, telHref, direccionCompleta, mapaEnlace, navegacion } from '../lib/negocio';
+import { ctx, idiomaPrincipal, ruta } from '../lib/negocio';
 import { iconos } from './Iconos';
+const { n, c, t, telHref, direccionCompleta, mapaEnlace, navegacion } = ctx(Astro);
 const anio = new Date().getFullYear();
+// Las páginas legales solo existen en el idioma principal.
+const legal = (p: string) => ruta(p, idiomaPrincipal);
 ---
 <footer class="pie">
   <div class="contenedor pie__rejilla">
@@ -10,13 +13,13 @@ const anio = new Date().getFullYear();
       <p>{n.negocio.eslogan}</p>
       {(c.instagram || c.facebook) && (
         <ul class="redes">
-          {c.instagram && <li><a href={c.instagram} rel="noopener" target="_blank" aria-label="Instagram (se abre en otra pestaña)" set:html={iconos.instagram} /></li>}
-          {c.facebook && <li><a href={c.facebook} rel="noopener" target="_blank" aria-label="Facebook (se abre en otra pestaña)" set:html={iconos.facebook} /></li>}
+          {c.instagram && <li><a href={c.instagram} rel="noopener" target="_blank" aria-label={`Instagram ${t.nuevaPestana}`} set:html={iconos.instagram} /></li>}
+          {c.facebook && <li><a href={c.facebook} rel="noopener" target="_blank" aria-label={`Facebook ${t.nuevaPestana}`} set:html={iconos.facebook} /></li>}
         </ul>
       )}
     </div>
     <div>
-      <p class="pie__titulo">Contacto</p>
+      <p class="pie__titulo">{t.contacto}</p>
       <address>
         <a href={mapaEnlace} rel="noopener" target="_blank">{direccionCompleta}</a><br />
         {c.telefono && <><a href={telHref}>{c.telefono}</a><br /></>}
@@ -24,17 +27,17 @@ const anio = new Date().getFullYear();
       </address>
     </div>
     <div>
-      <p class="pie__titulo">Horario</p>
+      <p class="pie__titulo">{t.horario}</p>
       <ul class="lista-simple">
         {n.horario.map((h) => <li>{h.dias}: {h.horas}</li>)}
       </ul>
     </div>
-    <nav aria-label="Pie de página">
-      <p class="pie__titulo">Enlaces</p>
+    <nav aria-label={t.pie}>
+      <p class="pie__titulo">{t.enlaces}</p>
       <ul class="lista-simple">
         {navegacion.map((item) => <li><a href={item.href}>{item.texto}</a></li>)}
-        <li><a href="/aviso-legal">Aviso legal</a></li>
-        <li><a href="/privacidad">Privacidad</a></li>
+        <li><a href={legal('/aviso-legal')} hreflang={idiomaPrincipal}>{t.avisoLegal}{t.soloEnEspanol}</a></li>
+        <li><a href={legal('/privacidad')} hreflang={idiomaPrincipal}>{t.privacidad}{t.soloEnEspanol}</a></li>
       </ul>
     </nav>
   </div>

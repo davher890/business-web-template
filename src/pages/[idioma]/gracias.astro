@@ -1,0 +1,9 @@
+---
+// Copia de la página del idioma principal para cada idioma de web.idiomas (salvo el primero).
+import { idiomasExtra } from '../../lib/negocio';
+export function getStaticPaths() {
+  return idiomasExtra.map((idioma) => ({ params: { idioma } }));
+}
+import Gracias from '../../vistas/Gracias.astro';
+---
+<Gracias />

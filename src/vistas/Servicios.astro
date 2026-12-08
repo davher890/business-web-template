@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import Servicios from '../components/Servicios.astro';
+import Carta from '../components/Carta.astro';
+import { ctx } from '../lib/negocio';
+const { t, tieneServicios, tieneCarta } = ctx(Astro);
+const titulo = tieneServicios ? t.serviciosYPrecios : t.carta;
+---
+<Base titulo={titulo}>
+  {tieneServicios ? <Servicios titulo={titulo} nivel="h1" /> : null}
+  {tieneCarta ? <Carta nivel={tieneServicios ? 'h2' : 'h1'} /> : null}
+</Base>

@@ -1,9 +1,10 @@
 ---
-import { n } from '../lib/negocio';
+import { ctx } from '../lib/negocio';
+const { n, t } = ctx(Astro);
 ---
 <section id="horario" class="seccion seccion--alt" aria-labelledby="horario-titulo">
   <div class="contenedor">
-    <h2 id="horario-titulo">Horario</h2>
+    <h2 id="horario-titulo">{t.horario}</h2>
     <dl class="horario tarjeta">
       {n.horario.map((h) => (
         <div class="precio-linea">

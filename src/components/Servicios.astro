@@ -1,7 +1,8 @@
 ---
-import { n, tieneServicios, esNegocio } from '../lib/negocio';
+import { ctx } from '../lib/negocio';
 interface Props { titulo?: string; nivel?: 'h1' | 'h2'; limite?: number }
-const { titulo = 'Servicios y precios', nivel = 'h2', limite } = Astro.props;
+const { n, t, tieneServicios, esNegocio, ruta } = ctx(Astro);
+const { titulo = t.serviciosYPrecios, nivel = 'h2', limite } = Astro.props;
 const Titulo = nivel;
 // En la portada del paquete "negocio" se puede limitar y enlazar a /servicios con la lista completa.
 const servicios = limite ? n.servicios.slice(0, limite) : n.servicios;
@@ -22,7 +23,7 @@ const hayMas = esNegocio && limite !== undefined && n.servicios.length > limite;
           </li>
         ))}
       </ul>
-      {hayMas && <p class="mas"><a class="boton boton--secundario" href="/servicios">Ver todos los servicios y precios</a></p>}
+      {hayMas && <p class="mas"><a class="boton boton--secundario" href={ruta('/servicios')}>{t.verTodosServicios}</a></p>}
     </div>
   </section>
 )}

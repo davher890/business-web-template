@@ -1,22 +1,44 @@
 ---
-import { n, navegacion } from '../lib/negocio';
+import { ctx, idiomas, multiidioma, ruta, rutaSinIdioma } from '../lib/negocio';
+import { nombresIdioma } from '../i18n/textos';
+interface Props { traducible?: boolean }
+const { traducible = true } = Astro.props;
+const { n, t, lang, navegacion, ruta: r } = ctx(Astro);
 const actual = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const base = rutaSinIdioma(Astro.url);
 ---
 <header class="cabecera">
   <div class="contenedor cabecera__fila">
-    <a class="marca" href="/" aria-label={`${n.negocio.nombre}, inicio`}>
+    <a class="marca" href={r('/')} aria-label={t.inicioDe(n.negocio.nombre)}>
       {n.negocio.logo && <img src={n.negocio.logo} alt="" width="40" height="40" />}
       <span>{n.negocio.nombre}</span>
     </a>
-    <nav aria-label="Principal">
-      <ul>
-        {navegacion.map((item) => (
-          <li>
-            <a href={item.href} aria-current={item.href === actual ? 'page' : undefined}>{item.texto}</a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <div class="cabecera__der">
+      <nav aria-label={t.principal}>
+        <ul>
+          {navegacion.map((item) => (
+            <li>
+              <a href={item.href} aria-current={item.href === actual ? 'page' : undefined}>{item.texto}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {multiidioma && (
+        <ul class="idiomas" aria-label={t.idioma}>
+          {idiomas.map((i) => (
+            <li>
+              <a
+                href={traducible ? ruta(base, i) : ruta('/', i)}
+                hreflang={i}
+                lang={i}
+                aria-current={i === lang ? 'true' : undefined}
+                aria-label={nombresIdioma[i] ?? i}
+              >{i.toUpperCase()}</a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   </div>
 </header>
 
@@ -28,6 +50,7 @@ const actual = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '
     border-bottom: 1px solid color-mix(in srgb, var(--texto) 10%, transparent);
   }
   .cabecera__fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1.5rem; padding-block: .6rem; }
+  .cabecera__der { display: flex; align-items: center; gap: .5rem; max-width: 100%; }
   .marca { display: flex; align-items: center; gap: .6rem; font-family: var(--fuente-titulos); font-weight: 700; font-size: 1.2rem; color: var(--texto); text-decoration: none; }
   .marca img { border-radius: .5rem; }
   nav { max-width: 100%; overflow-x: auto; }
@@ -37,10 +60,18 @@ const actual = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '
     color: var(--texto); text-decoration: none; font-weight: 500; white-space: nowrap;
   }
   nav a:hover, nav a[aria-current='page'] { background: var(--fondo-alt); color: var(--primario); }
+  .idiomas { border-left: 1px solid color-mix(in srgb, var(--texto) 15%, transparent); padding-left: .5rem; gap: 0; }
+  .idiomas a {
+    display: block; padding: .45rem .5rem; border-radius: .4rem; font-size: .85rem; font-weight: 700;
+    color: var(--texto); text-decoration: none; opacity: .65;
+  }
+  .idiomas a:hover { opacity: 1; background: var(--fondo-alt); }
+  .idiomas a[aria-current='true'] { opacity: 1; color: var(--primario); text-decoration: underline; text-underline-offset: .3em; }
   @media (max-width: 40rem) {
     .cabecera__fila { justify-content: center; }
-    nav { width: 100%; }
-    ul { justify-content: center; }
+    .cabecera__der { width: 100%; justify-content: center; }
+    nav { flex: 1 1 auto; }
+    nav ul { justify-content: center; }
     nav a { padding: .45rem .6rem; font-size: .95rem; }
   }
 </style>

@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import Contacto from '../components/Contacto.astro';
+import Horario from '../components/Horario.astro';
+import Ubicacion from '../components/Ubicacion.astro';
+import { ctx } from '../lib/negocio';
+const { t } = ctx(Astro);
+---
+<Base titulo={t.contacto}>
+  <Contacto nivel="h1" />
+  <Ubicacion />
+  <Horario />
+</Base>

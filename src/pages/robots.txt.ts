@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { esMuestra } from '../lib/negocio';
+import { contexto } from '../lib/negocio';
+const { esMuestra } = contexto();
 
 export const GET: APIRoute = ({ site }) =>
   new Response(esMuestra ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\n\nSitemap: ${new URL('/sitemap.xml', site).href}\n`, {

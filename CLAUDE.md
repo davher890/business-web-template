@@ -20,7 +20,8 @@
 
 ## Convenciones
 - TODO el contenido del cliente vive en `src/data/negocio.json`. Nunca escribir textos del cliente en los componentes.
-- Acceso a datos: importar `src/lib/negocio.ts` (tipos + helpers: `enlace()`, `telHref`, `waHref`, `mapaEmbed`…).
+- Acceso a datos: en componentes `const { n, c, t, ruta, … } = ctx(Astro)` de `src/lib/negocio.ts` (datos del idioma de la página ya traducidos + textos de interfaz `t` + helpers). Fuera de páginas, `contexto()` (idioma principal). Nunca importar el JSON directamente en componentes.
+- Idiomas: `web.idiomas` (el primero sin prefijo, el resto en `/<idioma>/…`). Traducciones del cliente en `src/data/negocio.<idioma>.json` (se mezclan sobre el original: objetos por clave, listas por posición). Textos de interfaz en `src/i18n/textos.ts`. Cada página vive en `src/vistas/` y tiene dos rutas finas: `src/pages/x.astro` y `src/pages/[idioma]/x.astro`. Legales y 404 solo en el idioma principal (`traducible={false}`).
 - `astro.config.mjs` lee el JSON con `fs` (no `import`) para fijar `site` desde `web.url`.
 - `web.muestra: true` = web de muestra para captar un cliente: banda "Web de muestra… no es la web oficial", `noindex` en todas las páginas y `robots.txt` con `Disallow: /`. Poner a `false` al entregar.
 - Secciones opcionales (carta, galería, reservas, redes, destacados…): si están vacías no se pintan.

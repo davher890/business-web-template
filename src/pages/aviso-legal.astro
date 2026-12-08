@@ -5,10 +5,12 @@
   No es asesoramiento jurídico: revisa los datos del titular y adapta el texto a cada cliente.
 */
 import Base from '../layouts/Base.astro';
-import { n } from '../lib/negocio';
+import { contexto } from '../lib/negocio';
+// Solo en el idioma principal (texto legal español).
+const { n } = contexto();
 const l = n.legal;
 ---
-<Base titulo="Aviso legal" noindex>
+<Base titulo="Aviso legal" noindex traducible={false}>
   <section class="seccion">
     <div class="contenedor legal">
       <h1>Aviso legal</h1>
