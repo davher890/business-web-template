@@ -6,6 +6,8 @@
 - Paquetes (`web.paquete` en el JSON):
   - `basico`: una sola página (index) con secciones y navegación por anclas (`#servicios`, `#galeria`…).
   - `negocio`: además páginas propias `servicios`, `galeria`, `contacto`; la navegación enlaza a páginas.
+- Tarifas: Básico 290 €, Negocio 490 €, mantenimiento 90 €/año (dominio, alojamiento y hasta 10 cambios/año).
+- Material comercial (correo de captación, tarifas) en el repo privado aparte `davher890/business-web-sales` (carpeta hermana `../business-web-sales`), no en esta plantilla.
 
 ## Stack (decidido, no cambiar)
 - Astro 5, salida estática. CSS propio con variables CSS (sin Tailwind). Mínimas dependencias (solo `astro`). Sin JS salvo lo imprescindible.
