@@ -1,0 +1,81 @@
+{
+  "web": {
+    "url": "https://peluqueria-ejemplo.es",
+    "paquete": "negocio",
+    "idioma": "es"
+  },
+  "negocio": {
+    "nombre": "Peluquería Ejemplo",
+    "eslogan": "Tu peluquería de barrio en Las Tablas",
+    "descripcion": "Cortes, color y peinados para toda la familia en Las Tablas (Madrid). Trato cercano, productos de calidad y cita sin esperas.",
+    "tipoSchema": "HairSalon",
+    "logo": "/fotos/logo.svg",
+    "fotoPortada": "/fotos/portada.svg"
+  },
+  "contacto": {
+    "telefono": "+34 910 000 000",
+    "whatsapp": "34600000000",
+    "mensajeWhatsapp": "Hola, quería pedir cita en Peluquería Ejemplo.",
+    "email": "hola@peluqueria-ejemplo.es",
+    "direccion": "Calle de Ejemplo, 1",
+    "codigoPostal": "28050",
+    "ciudad": "Madrid",
+    "barrio": "Las Tablas",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Calle+de+Ejemplo+1+28050+Madrid",
+    "resenasGoogle": "https://www.google.com/maps/search/?api=1&query=Peluqueria+Ejemplo+Las+Tablas",
+    "reservas": "https://www.example.com/reservas",
+    "instagram": "https://www.instagram.com/",
+    "facebook": ""
+  },
+  "horario": [
+    { "dias": "Martes a viernes", "horas": "10:00 – 20:00" },
+    { "dias": "Sábado", "horas": "9:30 – 14:30" },
+    { "dias": "Domingo y lunes", "horas": "Cerrado" }
+  ],
+  "horarioSchema": ["Tu-Fr 10:00-20:00", "Sa 09:30-14:30"],
+  "servicios": [
+    { "nombre": "Corte de señora", "descripcion": "Lavado, corte y secado.", "precio": "25 €" },
+    { "nombre": "Corte de caballero", "descripcion": "Corte a tijera o máquina con lavado.", "precio": "15 €" },
+    { "nombre": "Corte infantil", "descripcion": "Hasta 12 años.", "precio": "12 €" },
+    { "nombre": "Color", "descripcion": "Tinte completo con productos sin amoniaco.", "precio": "desde 35 €" },
+    { "nombre": "Mechas", "descripcion": "Mechas, balayage o babylights.", "precio": "desde 50 €" },
+    { "nombre": "Peinado para eventos", "descripcion": "Recogidos y peinados para bodas y celebraciones.", "precio": "desde 30 €" }
+  ],
+  "carta": [],
+  "galeria": [
+    { "src": "/fotos/galeria-1.svg", "alt": "Interior de la peluquería con los tocadores" },
+    { "src": "/fotos/galeria-2.svg", "alt": "Corte de pelo de señora terminado" },
+    { "src": "/fotos/galeria-3.svg", "alt": "Detalle de mechas balayage" },
+    { "src": "/fotos/galeria-4.svg", "alt": "Zona de lavado de cabezas" }
+  ],
+  "destacados": [
+    "Más de 10 años en el barrio",
+    "Productos profesionales sin amoniaco",
+    "Cita por WhatsApp en minutos",
+    "Accesible y con zona infantil"
+  ],
+  "estilo": {
+    "primario": "#7a2e4a",
+    "primarioTexto": "#ffffff",
+    "acento": "#d9a441",
+    "fondo": "#fffaf7",
+    "fondoAlt": "#f5ebe6",
+    "texto": "#2a1f22",
+    "fuenteTitulos": "Georgia, 'Times New Roman', serif",
+    "fuenteTexto": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+  },
+  "formulario": {
+    "web3formsKey": "",
+    "asunto": "Nuevo mensaje desde la web de Peluquería Ejemplo"
+  },
+  "analytics": {
+    "cloudflareToken": ""
+  },
+  "legal": {
+    "titular": "Nombre Apellido Ejemplo",
+    "nif": "00000000T",
+    "domicilio": "Calle de Ejemplo, 1, 28050 Madrid",
+    "email": "hola@peluqueria-ejemplo.es",
+    "registroMercantil": ""
+  }
+}

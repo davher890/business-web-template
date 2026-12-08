@@ -1,0 +1,52 @@
+---
+/*
+  ⚠️ REVISAR ANTES DE PUBLICAR ⚠️
+  Política de privacidad genérica (RGPD 2016/679 y LOPDGDD 3/2018) generada desde "legal" en negocio.json.
+  No es asesoramiento jurídico: comprueba qué servicios de terceros usa cada cliente
+  (Web3Forms, Cloudflare, Google Maps, sistema de reservas…) y adapta el texto.
+*/
+import Base from '../layouts/Base.astro';
+import { n } from '../lib/negocio';
+const l = n.legal;
+const c = n.contacto;
+---
+<Base titulo="Política de privacidad" noindex>
+  <section class="seccion">
+    <div class="contenedor legal">
+      <h1>Política de privacidad</h1>
+
+      <h2>1. Responsable del tratamiento</h2>
+      <ul>
+        <li>Responsable: {l.titular} ({n.negocio.nombre})</li>
+        <li>NIF: {l.nif}</li>
+        <li>Domicilio: {l.domicilio}</li>
+        <li>Correo electrónico: <a href={`mailto:${l.email}`}>{l.email}</a></li>
+      </ul>
+
+      <h2>2. Qué datos tratamos y para qué</h2>
+      <p>Si nos escribes mediante el formulario de contacto, por correo electrónico o por WhatsApp, trataremos los datos que nos facilites (nombre, email, teléfono y mensaje) únicamente para responder a tu consulta y, en su caso, gestionar tu cita.</p>
+
+      <h2>3. Base legal</h2>
+      <p>La base legal es tu consentimiento (art. 6.1.a RGPD), que prestas al marcar la casilla del formulario o al contactar con nosotros, y, si llegas a contratar nuestros servicios, la ejecución de esa relación (art. 6.1.b RGPD).</p>
+
+      <h2>4. Conservación</h2>
+      <p>Conservaremos los datos el tiempo necesario para atender tu solicitud y, después, durante los plazos legalmente exigidos.</p>
+
+      <h2>5. Destinatarios y encargados del tratamiento</h2>
+      <p>No cedemos tus datos a terceros salvo obligación legal. Para prestar el servicio usamos proveedores que actúan como encargados del tratamiento:</p>
+      <ul>
+        <li>Web3Forms: envío de los mensajes del formulario de contacto a nuestro correo.</li>
+        <li>Cloudflare: alojamiento de la web{n.analytics.cloudflareToken && ' y estadísticas de visitas anónimas sin cookies'}.</li>
+        <li>Google: mapa de ubicación integrado (Google Maps), que puede tratar datos de navegación según su propia política.</li>
+        {c.whatsapp && <li>WhatsApp (Meta): si decides escribirnos por ese canal.</li>}
+        {c.reservas && <li>Plataforma de reservas online: si reservas cita a través de ella, se aplica su propia política de privacidad.</li>}
+      </ul>
+
+      <h2>6. Tus derechos</h2>
+      <p>Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad escribiendo a <a href={`mailto:${l.email}`}>{l.email}</a>. Si consideras que no hemos tratado tus datos correctamente, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" rel="noopener" target="_blank">www.aepd.es</a>).</p>
+
+      <h2>7. Cookies</h2>
+      <p>Esta web no instala cookies propias de publicidad ni de seguimiento. Las estadísticas de Cloudflare Web Analytics no utilizan cookies. El mapa de Google integrado puede instalar cookies de terceros al cargarse.</p>
+    </div>
+  </section>
+</Base>

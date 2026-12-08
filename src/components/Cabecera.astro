@@ -1,0 +1,46 @@
+---
+import { n, navegacion } from '../lib/negocio';
+const actual = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+---
+<header class="cabecera">
+  <div class="contenedor cabecera__fila">
+    <a class="marca" href="/" aria-label={`${n.negocio.nombre}, inicio`}>
+      {n.negocio.logo && <img src={n.negocio.logo} alt="" width="40" height="40" />}
+      <span>{n.negocio.nombre}</span>
+    </a>
+    <nav aria-label="Principal">
+      <ul>
+        {navegacion.map((item) => (
+          <li>
+            <a href={item.href} aria-current={item.href === actual ? 'page' : undefined}>{item.texto}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .cabecera {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--fondo) 94%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid color-mix(in srgb, var(--texto) 10%, transparent);
+  }
+  .cabecera__fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1.5rem; padding-block: .6rem; }
+  .marca { display: flex; align-items: center; gap: .6rem; font-family: var(--fuente-titulos); font-weight: 700; font-size: 1.2rem; color: var(--texto); text-decoration: none; }
+  .marca img { border-radius: .5rem; }
+  nav { max-width: 100%; overflow-x: auto; }
+  ul { display: flex; gap: .25rem; list-style: none; margin: 0; padding: 0; }
+  nav a {
+    display: block; padding: .5rem .75rem; border-radius: 999px;
+    color: var(--texto); text-decoration: none; font-weight: 500; white-space: nowrap;
+  }
+  nav a:hover, nav a[aria-current='page'] { background: var(--fondo-alt); color: var(--primario); }
+  @media (max-width: 40rem) {
+    .cabecera__fila { justify-content: center; }
+    nav { width: 100%; }
+    ul { justify-content: center; }
+    nav a { padding: .45rem .6rem; font-size: .95rem; }
+  }
+</style>

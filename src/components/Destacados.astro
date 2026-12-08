@@ -1,0 +1,18 @@
+---
+import { n } from '../lib/negocio';
+const destacados = n.destacados ?? [];
+---
+{destacados.length > 0 && (
+  <section class="destacados" aria-label="Por qué elegirnos">
+    <ul class="contenedor">
+      {destacados.map((d) => <li>{d}</li>)}
+    </ul>
+  </section>
+)}
+
+<style>
+  .destacados { background: var(--fondo-alt); padding-block: 2rem; }
+  ul { list-style: none; margin-block: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+  li { display: flex; gap: .75rem; align-items: center; font-weight: 600; }
+  li::before { content: ''; flex: none; width: .75rem; height: .75rem; border-radius: 50%; background: var(--acento); }
+</style>

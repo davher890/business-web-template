@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Destacados from '../components/Destacados.astro';
+import Servicios from '../components/Servicios.astro';
+import Carta from '../components/Carta.astro';
+import Galeria from '../components/Galeria.astro';
+import Horario from '../components/Horario.astro';
+import Ubicacion from '../components/Ubicacion.astro';
+import Contacto from '../components/Contacto.astro';
+import { esNegocio } from '../lib/negocio';
+---
+<Base>
+  <Hero />
+  <Destacados />
+  <Servicios />
+  <Carta />
+  <Galeria limite={esNegocio ? 4 : undefined} />
+  <Horario />
+  <Ubicacion />
+  <Contacto />
+</Base>

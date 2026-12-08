@@ -1,0 +1,126 @@
+# Plantilla de webs para pequeños comercios
+
+Plantilla única en **Astro 5** (salida estática) para webs de peluquerías, barberías, bares, restaurantes, carnicerías… Todo el contenido de cada cliente está en **`src/data/negocio.json`** y sus fotos en **`public/fotos/`**. El código no se toca para hacer una web nueva.
+
+- Despliegue: Cloudflare Pages (plan gratuito).
+- Formulario: Web3Forms.
+- Estadísticas: Cloudflare Web Analytics (opcional, sin cookies).
+
+---
+
+## 1. Requisitos y cómo arrancar
+
+- **Node.js 18.20.8 o superior** (recomendado 22; hay un `.nvmrc`). Comprueba con `node -v`.
+- Git y una cuenta de GitHub.
+
+```bash
+npm install
+npm run dev        # http://localhost:4321
+npm run build      # genera la web final en dist/
+npm run preview    # sirve dist/ en local para comprobarla
+```
+
+### Estructura
+
+```
+src/data/negocio.json   ← TODO el contenido del cliente
+public/fotos/           ← logo, portada y galería del cliente
+src/lib/negocio.ts      ← tipos y utilidades para leer el JSON
+src/layouts/Base.astro  ← SEO, Open Graph, JSON-LD, colores, cabecera, pie, WhatsApp
+src/components/         ← secciones (Hero, Servicios, Carta, Galeria, Horario, Ubicacion, Contacto…)
+src/pages/              ← index, servicios, galeria, contacto, gracias, aviso-legal, privacidad, sitemap.xml, robots.txt
+```
+
+### Paquetes
+
+| `web.paquete` | Qué incluye |
+|---|---|
+| `basico` | Una sola página con todas las secciones; el menú usa anclas (`/#servicios`…). Las URL `/servicios`, `/galeria` y `/contacto` redirigen a su ancla. |
+| `negocio` | Lo anterior + páginas propias `/servicios` (servicios y carta), `/galeria` y `/contacto`; el menú enlaza a esas páginas. |
+
+Las secciones opcionales (carta, galería, destacados, reservas, redes, reseñas) **no se muestran si están vacías** (`[]` o `""`).
+
+---
+
+## 2. Crear la web de un cliente nuevo
+
+1. **Copia la plantilla.** Opción recomendada: en GitHub marca este repo como *Template repository* y pulsa **Use this template** → un repo nuevo por cliente (p. ej. `web-barberia-tal`). Alternativa: una rama por cliente (`cliente/barberia-tal`) en este mismo repo.
+2. **Edita `src/data/negocio.json`:**
+   - `web.url`: dominio final con `https://` y sin barra final (se usa para canonical, sitemap y Open Graph).
+   - `web.paquete`: `basico` o `negocio`.
+   - `negocio.tipoSchema`: tipo de [schema.org](https://schema.org/LocalBusiness) — `HairSalon`, `BarberShop`, `BeautySalon`, `Restaurant`, `BarOrPub`, `CafeOrCoffeeShop`, `Butcher`… (si dudas, `LocalBusiness`).
+   - `contacto.whatsapp`: solo dígitos con prefijo `34` (ej. `34600123456`).
+   - `contacto.googleMaps` y `contacto.resenasGoogle`: enlaces de la ficha de Google Business (en la ficha: *Compartir* y *Pedir reseñas*).
+   - `horario` (lo que se lee en la web) y `horarioSchema` (formato schema.org: `Mo`, `Tu`, `We`, `Th`, `Fr`, `Sa`, `Su`, p. ej. `"Tu-Fr 10:00-20:00"`).
+   - `servicios` o `carta` (para restaurantes puedes dejar `servicios: []` y rellenar `carta`).
+   - `estilo`: colores de la marca. Comprueba el contraste de `primarioTexto` sobre `primario` y de `texto` sobre `fondo` (mínimo 4.5:1, p. ej. con https://webaim.org/resources/contrastchecker/).
+   - `legal`: datos del titular para el aviso legal y la privacidad.
+3. **Sustituye las fotos** de `public/fotos/` (puedes usar `.jpg`/`.webp` y actualizar las rutas en el JSON):
+   - Portada: 1600×900 aprox., < 300 KB.
+   - Galería: 800×600 (4:3), < 150 KB cada una. Escribe un `alt` descriptivo para cada foto.
+   - Logo cuadrado (SVG o PNG 512×512).
+   - Comprime con https://squoosh.app (WebP, calidad 75-80).
+4. **Comprueba en local:** `npm run dev`, revisa en móvil (herramientas de desarrollador) y después `npm run build && npm run preview`. Pasa Lighthouse en Chrome (pestaña *Lighthouse*).
+
+---
+
+## 3. Desplegar en Cloudflare Pages desde GitHub
+
+1. Sube el repo del cliente a GitHub (`git push`).
+2. Entra en https://dash.cloudflare.com → **Workers & Pages** → **Create** → pestaña **Pages** → **Connect to Git**.
+3. Autoriza GitHub y elige el repositorio (y la rama si usas una rama por cliente).
+4. Configuración de build:
+   - Framework preset: **Astro**
+   - Build command: `npm run build`
+   - Build output directory: `dist`
+   - Variables de entorno: `NODE_VERSION` = `22`
+5. **Save and Deploy.** En un minuto tendrás la web en `https://<proyecto>.pages.dev`.
+6. Cada `git push` a esa rama vuelve a desplegar automáticamente.
+
+---
+
+## 4. Conectar un dominio .es (DonDominio o Dinahosting) con DNS en Cloudflare
+
+1. Compra el dominio en DonDominio o Dinahosting (a nombre del cliente si es posible).
+2. En Cloudflare: **Add a domain** → escribe el dominio → plan **Free**. Cloudflare te dará **dos nameservers** (p. ej. `ana.ns.cloudflare.com`).
+3. En el registrador cambia los DNS/nameservers por los de Cloudflare:
+   - **DonDominio:** Dominios → el dominio → *Servidores DNS* → *Personalizados* → pega los dos de Cloudflare.
+   - **Dinahosting:** Panel → Dominios → el dominio → *DNS* / *Servidores DNS* → *Usar otros servidores* → pega los dos de Cloudflare.
+   - Los `.es` pueden tardar unas horas en propagar. Cloudflare te avisará por email cuando esté activo.
+4. En Cloudflare Pages → tu proyecto → **Custom domains** → **Set up a custom domain** → añade `dominio.es` y también `www.dominio.es`. Cloudflare crea los registros DNS solo.
+5. Redirige `www` al dominio principal (o al revés): **Rules → Redirect Rules** → plantilla *Redirect from WWW to root*.
+6. Comprueba que `web.url` en `negocio.json` coincide con el dominio final.
+
+---
+
+## 5. Web3Forms y Cloudflare Web Analytics
+
+### Web3Forms (formulario de contacto)
+1. Ve a https://web3forms.com, escribe **el email del cliente** (donde quiere recibir los mensajes) y pulsa *Create Access Key*. La clave llega a ese correo.
+2. Pégala en `formulario.web3formsKey` y ajusta `formulario.asunto`.
+3. La clave es pública por diseño (va en el HTML); en el panel de Web3Forms puedes restringirla al dominio del cliente.
+4. Sin clave, el formulario **no se publica** (en `npm run dev` verás un aviso).
+5. Incluye honeypot antispam (`botcheck`), casilla obligatoria de privacidad y redirección a `/gracias`.
+
+### Cloudflare Web Analytics (estadísticas sin cookies)
+1. Cloudflare → **Analytics & Logs → Web Analytics** → **Add a site** → escribe el dominio.
+2. Copia el `token` que aparece en el fragmento JS (`data-cf-beacon='{"token": "…"}'`).
+3. Pégalo en `analytics.cloudflareToken`. Si está vacío, no se carga ningún script.
+   (Alternativa: en Pages → proyecto → *Metrics* → activar Web Analytics, sin tocar el JSON.)
+
+---
+
+## 6. Checklist antes de entregar
+
+- [ ] Textos revisados por el cliente (nombre, eslogan, descripción, servicios, precios, horario). Sin faltas.
+- [ ] `web.url` con el dominio final; `paquete` correcto.
+- [ ] Fotos reales del cliente, comprimidas, con `alt` descriptivo; sin marcadores de ejemplo.
+- [ ] Teléfono y WhatsApp probados desde el móvil (botón flotante y portada).
+- [ ] Enlace de reservas, Instagram/Facebook y reseñas de Google funcionan (o están vacíos).
+- [ ] Mapa muestra la ubicación correcta.
+- [ ] **Legal revisado:** datos del titular, NIF, domicilio; textos de aviso legal y privacidad adaptados (son plantillas genéricas).
+- [ ] **Formulario probado** en producción: llega el email al cliente y redirige a `/gracias`.
+- [ ] Web Analytics activo (si se ha contratado).
+- [ ] Lighthouse ≥ 90 en Rendimiento, Accesibilidad, Buenas prácticas y SEO (en móvil).
+- [ ] `https://dominio.es/sitemap.xml` y `/robots.txt` accesibles; dominio con HTTPS y redirección www.
+- [ ] **Google Business Profile** del cliente enlazado a la web (campo *Sitio web*) y web enviada a Google Search Console con el sitemap.

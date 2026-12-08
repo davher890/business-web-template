@@ -1,0 +1,15 @@
+---
+// Página propia solo en el paquete "negocio". En "basico" redirige al ancla de la portada.
+import Base from '../layouts/Base.astro';
+import Contacto from '../components/Contacto.astro';
+import Horario from '../components/Horario.astro';
+import Ubicacion from '../components/Ubicacion.astro';
+import { esNegocio } from '../lib/negocio';
+
+if (!esNegocio) return Astro.redirect('/#contacto');
+---
+<Base titulo="Contacto">
+  <Contacto nivel="h1" />
+  <Ubicacion />
+  <Horario />
+</Base>

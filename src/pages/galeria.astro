@@ -1,0 +1,11 @@
+---
+// Página propia solo en el paquete "negocio". En "basico" redirige al ancla de la portada.
+import Base from '../layouts/Base.astro';
+import Galeria from '../components/Galeria.astro';
+import { esNegocio, tieneGaleria } from '../lib/negocio';
+
+if (!esNegocio || !tieneGaleria) return Astro.redirect(tieneGaleria ? '/#galeria' : '/');
+---
+<Base titulo="Galería">
+  <Galeria nivel="h1" />
+</Base>

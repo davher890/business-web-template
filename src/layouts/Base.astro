@@ -1,0 +1,87 @@
+---
+import '../styles/global.css';
+import Cabecera from '../components/Cabecera.astro';
+import Pie from '../components/Pie.astro';
+import WhatsAppFlotante from '../components/WhatsAppFlotante.astro';
+import { n, c, direccionCompleta } from '../lib/negocio';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  noindex?: boolean;
+}
+
+const { titulo, descripcion = n.negocio.descripcion, noindex = false } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} | ${n.negocio.nombre}` : `${n.negocio.nombre} · ${n.negocio.eslogan}`;
+const canonica = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/', Astro.site);
+const imagenOg = n.negocio.fotoPortada ? new URL(n.negocio.fotoPortada, Astro.site).href : undefined;
+
+const e = n.estilo;
+const variables = `:root{--primario:${e.primario};--primario-texto:${e.primarioTexto};--acento:${e.acento};--fondo:${e.fondo};--fondo-alt:${e.fondoAlt};--texto:${e.texto};--fuente-titulos:${e.fuenteTitulos};--fuente-texto:${e.fuenteTexto};}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': n.negocio.tipoSchema || 'LocalBusiness',
+  name: n.negocio.nombre,
+  description: n.negocio.descripcion,
+  url: n.web.url,
+  ...(n.negocio.logo && { logo: new URL(n.negocio.logo, Astro.site).href }),
+  ...(imagenOg && { image: imagenOg }),
+  ...(c.telefono && { telephone: c.telefono }),
+  ...(c.email && { email: c.email }),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: c.direccion,
+    postalCode: c.codigoPostal,
+    addressLocality: c.ciudad,
+    ...(c.barrio && { addressRegion: c.barrio }),
+    addressCountry: 'ES',
+  },
+  ...(n.horarioSchema?.length && { openingHours: n.horarioSchema }),
+  hasMap: c.googleMaps || undefined,
+  sameAs: [c.instagram, c.facebook, c.resenasGoogle].filter(Boolean),
+};
+---
+<!doctype html>
+<html lang={n.web.idioma || 'es'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonica.href} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={e.primario} />
+    {n.negocio.logo && <link rel="icon" href={n.negocio.logo} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content={n.negocio.nombre} />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica.href} />
+    {imagenOg && <meta property="og:image" content={imagenOg} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <style is:inline set:html={variables}></style>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)}></script>
+
+    {n.analytics.cloudflareToken && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: n.analytics.cloudflareToken })}
+      ></script>
+    )}
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <Cabecera />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Pie />
+    <WhatsAppFlotante />
+  </body>
+</html>

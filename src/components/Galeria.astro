@@ -1,0 +1,28 @@
+---
+import { n, tieneGaleria, esNegocio } from '../lib/negocio';
+interface Props { limite?: number; nivel?: 'h1' | 'h2' }
+const { limite, nivel = 'h2' } = Astro.props;
+const Titulo = nivel;
+const todas = n.galeria ?? [];
+const fotos = limite ? todas.slice(0, limite) : todas;
+const hayMas = esNegocio && limite !== undefined && todas.length > limite;
+---
+{tieneGaleria && (
+  <section id="galeria" class="seccion" aria-labelledby="galeria-titulo">
+    <div class="contenedor">
+      <Titulo id="galeria-titulo">Galería</Titulo>
+      <ul class="galeria">
+        {fotos.map((f) => (
+          <li><img src={f.src} alt={f.alt} width="800" height="600" loading="lazy" decoding="async" /></li>
+        ))}
+      </ul>
+      {hayMas && <p class="mas"><a class="boton boton--secundario" href="/galeria">Ver todas las fotos</a></p>}
+    </div>
+  </section>
+)}
+
+<style>
+  .galeria { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+  img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .75rem; background: var(--fondo-alt); }
+  .mas { margin-top: 1.5rem; }
+</style>

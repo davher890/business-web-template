@@ -1,0 +1,41 @@
+---
+import { n, tieneCarta } from '../lib/negocio';
+interface Props { nivel?: 'h1' | 'h2' }
+const { nivel = 'h2' } = Astro.props;
+const Titulo = nivel;
+const secciones = (n.carta ?? []).filter((s) => s.platos?.length);
+---
+{tieneCarta && (
+  <section id="carta" class="seccion seccion--alt" aria-labelledby="carta-titulo">
+    <div class="contenedor">
+      <Titulo id="carta-titulo">Carta</Titulo>
+      <div class="carta">
+        {secciones.map((s) => (
+          <div>
+            <h3>{s.seccion}</h3>
+            <ul>
+              {s.platos.map((p) => (
+                <li>
+                  <div class="precio-linea">
+                    <span class="plato">{p.nombre}</span>
+                    {p.precio && <span class="precio">{p.precio}</span>}
+                  </div>
+                  {p.descripcion && <p>{p.descripcion}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .carta { display: grid; gap: 2rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  h3 { border-bottom: 2px solid var(--acento); padding-bottom: .4rem; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { padding-block: .6rem; border-bottom: 1px dashed color-mix(in srgb, var(--texto) 20%, transparent); }
+  .plato { font-weight: 600; }
+  li p { margin: .15rem 0 0; font-size: .95rem; opacity: .85; }
+</style>

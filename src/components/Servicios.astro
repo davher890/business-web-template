@@ -1,0 +1,29 @@
+---
+import { n, tieneServicios } from '../lib/negocio';
+interface Props { titulo?: string; nivel?: 'h1' | 'h2' }
+const { titulo = 'Servicios y precios', nivel = 'h2' } = Astro.props;
+const Titulo = nivel;
+---
+{tieneServicios && (
+  <section id="servicios" class="seccion" aria-labelledby="servicios-titulo">
+    <div class="contenedor">
+      <Titulo id="servicios-titulo">{titulo}</Titulo>
+      <ul class="rejilla lista-tarjetas">
+        {n.servicios.map((s) => (
+          <li class="tarjeta">
+            <div class="precio-linea">
+              <h3>{s.nombre}</h3>
+              {s.precio && <span class="precio">{s.precio}</span>}
+            </div>
+            {s.descripcion && <p>{s.descripcion}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .lista-tarjetas { list-style: none; margin: 0; padding: 0; }
+  h3 { margin: 0; }
+</style>

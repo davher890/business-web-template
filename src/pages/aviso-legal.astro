@@ -1,0 +1,44 @@
+---
+/*
+  ⚠️ REVISAR ANTES DE PUBLICAR ⚠️
+  Texto genérico de aviso legal (LSSI-CE, Ley 34/2002) generado desde "legal" en negocio.json.
+  No es asesoramiento jurídico: revisa los datos del titular y adapta el texto a cada cliente.
+*/
+import Base from '../layouts/Base.astro';
+import { n } from '../lib/negocio';
+const l = n.legal;
+---
+<Base titulo="Aviso legal" noindex>
+  <section class="seccion">
+    <div class="contenedor legal">
+      <h1>Aviso legal</h1>
+
+      <h2>1. Datos identificativos</h2>
+      <p>En cumplimiento del artículo 10 de la Ley 34/2002, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se informa de los datos del titular de este sitio web:</p>
+      <ul>
+        <li>Titular: {l.titular}</li>
+        <li>Nombre comercial: {n.negocio.nombre}</li>
+        <li>NIF: {l.nif}</li>
+        <li>Domicilio: {l.domicilio}</li>
+        <li>Correo electrónico: <a href={`mailto:${l.email}`}>{l.email}</a></li>
+        {n.contacto.telefono && <li>Teléfono: {n.contacto.telefono}</li>}
+        {l.registroMercantil && <li>Datos registrales: {l.registroMercantil}</li>}
+      </ul>
+
+      <h2>2. Objeto</h2>
+      <p>Este sitio web tiene como finalidad informar sobre los servicios de {n.negocio.nombre} y facilitar el contacto con sus clientes. El acceso y uso del sitio atribuye la condición de usuario e implica la aceptación de este aviso legal.</p>
+
+      <h2>3. Propiedad intelectual e industrial</h2>
+      <p>Los contenidos de este sitio (textos, fotografías, logotipos y diseño) son propiedad del titular o se usan con autorización. Queda prohibida su reproducción, distribución o transformación sin permiso expreso del titular.</p>
+
+      <h2>4. Responsabilidad</h2>
+      <p>El titular no se hace responsable de los daños derivados del uso del sitio ni de los contenidos de sitios de terceros a los que se pueda acceder mediante enlaces. Los precios mostrados son orientativos y pueden variar.</p>
+
+      <h2>5. Protección de datos</h2>
+      <p>El tratamiento de datos personales se describe en la <a href="/privacidad">política de privacidad</a>.</p>
+
+      <h2>6. Legislación aplicable</h2>
+      <p>Este aviso legal se rige por la legislación española. Para cualquier controversia, las partes se someten a los juzgados y tribunales que correspondan conforme a la normativa vigente.</p>
+    </div>
+  </section>
+</Base>

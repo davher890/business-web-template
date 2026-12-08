@@ -1,0 +1,67 @@
+---
+import { n, c, telHref, waHref } from '../lib/negocio';
+import { iconos } from './Iconos';
+interface Props { nivel?: 'h1' | 'h2' }
+const { nivel = 'h2' } = Astro.props;
+const Titulo = nivel;
+const clave = n.formulario.web3formsKey;
+const urlGracias = new URL('/gracias', Astro.site).href;
+---
+<section id="contacto" class="seccion seccion--alt" aria-labelledby="contacto-titulo">
+  <div class="contenedor contacto">
+    <div>
+      <Titulo id="contacto-titulo">Contacto</Titulo>
+      <p>¿Tienes alguna pregunta o quieres pedir cita? Escríbenos y te respondemos lo antes posible.</p>
+      <div class="botones">
+        {c.telefono && <a class="boton" href={telHref}><Fragment set:html={iconos.telefono} />{c.telefono}</a>}
+        {waHref && <a class="boton boton--secundario" href={waHref} rel="noopener" target="_blank"><Fragment set:html={iconos.whatsapp} />WhatsApp</a>}
+      </div>
+      {c.email && <p class="email">O por correo: <a href={`mailto:${c.email}`}>{c.email}</a></p>}
+    </div>
+
+    {(clave || import.meta.env.DEV) && (
+      <form class="tarjeta formulario" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value={clave} />
+        <input type="hidden" name="subject" value={n.formulario.asunto} />
+        <input type="hidden" name="from_name" value={n.negocio.nombre} />
+        <input type="hidden" name="redirect" value={urlGracias} />
+        <!-- Honeypot antispam: los humanos no lo ven -->
+        <input type="checkbox" name="botcheck" class="visualmente-oculto" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <div class="campo">
+          <label for="f-nombre">Nombre</label>
+          <input id="f-nombre" name="nombre" type="text" autocomplete="name" required />
+        </div>
+        <div class="campo">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required />
+        </div>
+        <div class="campo">
+          <label for="f-telefono">Teléfono <span class="opcional">(opcional)</span></label>
+          <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" />
+        </div>
+        <div class="campo">
+          <label for="f-mensaje">Mensaje</label>
+          <textarea id="f-mensaje" name="mensaje" required></textarea>
+        </div>
+        <div class="casilla">
+          <input id="f-privacidad" name="privacidad" type="checkbox" value="Acepta la política de privacidad" required />
+          <label for="f-privacidad">He leído y acepto la <a href="/privacidad">política de privacidad</a>.</label>
+        </div>
+        <button class="boton" type="submit">Enviar mensaje</button>
+        {!clave && (
+          <p class="aviso">Falta <code>formulario.web3formsKey</code> en <code>negocio.json</code>: sin clave el formulario no se publica. (Este aviso solo se ve en desarrollo.)</p>
+        )}
+      </form>
+    )}
+  </div>
+</section>
+
+<style>
+  .contacto { display: grid; gap: 2rem; align-items: start; }
+  @media (min-width: 50rem) { .contacto { grid-template-columns: 1fr 1.2fr; } }
+  .email { margin-top: 1.25rem; }
+  .opcional { font-weight: 400; opacity: .75; }
+  .formulario { background: var(--fondo); }
+  .formulario .aviso { margin: 1.25rem 0 0; }
+</style>
