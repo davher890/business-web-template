@@ -67,15 +67,25 @@ Las secciones opcionales (carta, galería, destacados, reservas, redes, reseñas
 ## 3. Desplegar en Cloudflare Pages desde GitHub
 
 1. Sube el repo del cliente a GitHub (`git push`).
-2. Entra en https://dash.cloudflare.com → **Workers & Pages** → **Create** → pestaña **Pages** → **Connect to Git**.
-3. Autoriza GitHub y elige el repositorio (y la rama si usas una rama por cliente).
-4. Configuración de build:
+2. Entra en https://dash.cloudflare.com → **Workers & Pages** → **Create application**.
+3. ⚠️ **No sigas el asistente que aparece: crea un Worker, no un proyecto de Pages.** Baja hasta el final y pulsa el enlace **"Looking to deploy Pages? Get started"** → **Import an existing Git repository** → **Get started**.
+   - Cómo distinguirlos: un Worker publica en `*.<cuenta>.workers.dev` y en la lista sale con el icono `<>`; Pages publica en `*.pages.dev`. Si te equivocas, crea el de Pages y borra el Worker (**… → Delete**).
+4. Autoriza GitHub (la primera vez) y elige el repositorio. En la app de GitHub de Cloudflare usa **Only select repositories** y añade cada repo de cliente según lo crees (GitHub → Settings → Applications → Cloudflare Workers and Pages → Configure).
+5. Configuración de build:
+   - Project name: el del repo (p. ej. `peluqueria-lola-web`). Es el subdominio de la URL.
+   - Production branch: `main` (o la rama del cliente)
    - Framework preset: **Astro**
    - Build command: `npm run build`
    - Build output directory: `dist`
-   - Variables de entorno: `NODE_VERSION` = `22`
-5. **Save and Deploy.** En un minuto tendrás la web en `https://<proyecto>.pages.dev`.
-6. Cada `git push` a esa rama vuelve a desplegar automáticamente.
+   - Environment variables: `NODE_VERSION` = `22` (si no, el build puede usar un Node antiguo y fallar)
+6. **Save and Deploy.** En un minuto tendrás la web en `https://<proyecto>.pages.dev`.
+   - Si el nombre ya está cogido en Cloudflare, añade un sufijo aleatorio (p. ej. `business-web-template-3nu.pages.dev`). Usa la URL que te muestre.
+7. Cada `git push` a esa rama vuelve a desplegar automáticamente (historial en el proyecto → **Deployments**).
+8. **Muestras para clientes:** mientras no haya dominio, pon en `web.url` la URL `*.pages.dev` real para que canonical, sitemap y Open Graph apunten bien. Cámbiala al dominio final al conectarlo.
+
+Notas:
+- Las URL salen sin `.html` (`/servicios`); Pages redirige `/servicios.html` → `/servicios` solo.
+- `src/pages/404.astro` genera `404.html`. Es imprescindible: sin él, Pages sirve la portada con código 200 en cualquier URL inexistente (malo para SEO).
 
 ---
 

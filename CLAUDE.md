@@ -10,7 +10,8 @@
 ## Stack (decidido, no cambiar)
 - Astro 5, salida estática. CSS propio con variables CSS (sin Tailwind). Mínimas dependencias (solo `astro`). Sin JS salvo lo imprescindible.
 - Requiere Node >= 18.20.8 (recomendado 22). En esta máquina el Node del sistema es antiguo: usar `/opt/homebrew/opt/node@22/bin` en el PATH.
-- Despliegue: Cloudflare Pages (gratis). Build `npm run build`, salida `dist`.
+- Despliegue: Cloudflare Pages (gratis), NO Workers (el asistente de "Create application" crea un Worker por defecto; hay que usar el enlace "Looking to deploy Pages?"). Build `npm run build`, salida `dist`, variable `NODE_VERSION=22`.
+- Plantilla publicada: repo privado `davher890/business-web-template` (Template repository), demo en https://business-web-template-3nu.pages.dev. Repos de cliente: `<nombre-comercio>-web`.
 - Formulario: Web3Forms (POST HTML a `https://api.web3forms.com/submit`, `access_key` oculto, casilla de privacidad obligatoria, honeypot `botcheck`, redirección a `/gracias`).
 - Estadísticas: Cloudflare Web Analytics, solo si `analytics.cloudflareToken` no está vacío.
 - Prohibido: WordPress, Vercel, Netlify, Tailwind, integraciones de Astro innecesarias.
@@ -20,6 +21,7 @@
 - Acceso a datos: importar `src/lib/negocio.ts` (tipos + helpers: `enlace()`, `telHref`, `waHref`, `mapaEmbed`…).
 - `astro.config.mjs` lee el JSON con `fs` (no `import`) para fijar `site` desde `web.url`.
 - Secciones opcionales (carta, galería, reservas, redes, destacados…): si están vacías no se pintan.
+- `src/pages/404.astro` es obligatorio: sin `404.html`, Pages devuelve la portada con 200 en URLs inexistentes.
 - `sitemap.xml` y `robots.txt` son endpoints propios en `src/pages/` (sin `@astrojs/sitemap`).
 - Páginas legales (`aviso-legal`, `privacidad`) se generan desde `legal`; son plantillas genéricas que hay que revisar por cliente.
 - JSON-LD LocalBusiness se genera en el layout desde el JSON (`negocio.tipoSchema`, `horarioSchema`).
