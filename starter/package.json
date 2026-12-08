@@ -1,0 +1,17 @@
+{
+  "name": "NOMBRE-CLIENTE",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18.20.8"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.0.0",
+    "business-web-template": "github:davher890/business-web-template#semver:^1.0.0"
+  }
+}

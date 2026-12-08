@@ -1,6 +1,6 @@
-// Acceso tipado al contenido del cliente. Todo sale de src/data/negocio.json
-// y, para cada idioma extra, de src/data/negocio.<idioma>.json (solo los textos traducidos).
-import base from '../data/negocio.json';
+// Acceso tipado al contenido del cliente. Todo sale de src/data/negocio.json DEL PROYECTO DEL CLIENTE
+// (alias @negocio, lo define integracion.mjs) y, para cada idioma extra, de src/data/negocio.<idioma>.json.
+import base from '@negocio/negocio.json';
 import { textos, type Textos } from '../i18n/textos';
 
 export interface Servicio { nombre: string; descripcion?: string; precio?: string }
@@ -45,7 +45,10 @@ export const idiomaPrincipal = idiomas[0];
 export const idiomasExtra = idiomas.slice(1);
 export const multiidioma = idiomas.length > 1;
 
-const traducciones = import.meta.glob<{ default: unknown }>('../data/negocio.*.json', { eager: true });
+const traducciones = import.meta.glob<{ default: unknown }>('@negocio/negocio.*.json', { eager: true });
+/** Fichero de traducción de un idioma (busca por el final de la ruta; las claves dependen de cómo resuelva Vite el alias). */
+const traduccionDe = (lang: string) =>
+  Object.entries(traducciones).find(([ruta]) => ruta.endsWith(`/negocio.${lang}.json`))?.[1];
 
 /** Mezcla la traducción sobre el original: objetos por clave y listas posición a posición. */
 function mezclar<T>(original: T, traduccion: unknown): T {
@@ -89,7 +92,7 @@ export function ruta(path: string, lang: string): string {
 
 // ---------- Contexto por idioma ----------
 function crearContexto(lang: string) {
-  const fichero = traducciones[`../data/negocio.${lang}.json`];
+  const fichero = traduccionDe(lang);
   if (lang !== idiomaPrincipal && !fichero) {
     console.warn(`[i18n] Falta src/data/negocio.${lang}.json: se usarán los textos de ${idiomaPrincipal}.`);
   }

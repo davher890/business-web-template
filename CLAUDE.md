@@ -2,7 +2,10 @@
 
 ## Negocio
 - Webs para pequeños comercios de barrio (peluquerías, barberías, bares, restaurantes, carnicerías…) de Las Tablas (Madrid), vendidas como freelance.
-- Una sola plantilla reutilizable: cada cliente = mismo código + su `src/data/negocio.json` + sus fotos en `public/fotos/`.
+- Una sola plantilla reutilizable, distribuida como **paquete npm desde GitHub** (integración de Astro `business-web-template`, repo público `davher890/business-web-template`, esta carpeta).
+- **Cada cliente = repo privado aparte con SOLO datos** (`src/data/negocio*.json`, `public/fotos/`) que depende de `github:davher890/business-web-template#semver:^1.0.0`. Repos de cliente: carpetas hermanas `../<comercio>-web`, topic de GitHub `business-web-cliente`.
+- Cambios de diseño/funcionalidad: SIEMPRE aquí en `plantilla/`, nunca en los repos de cliente. Luego versión semver + tag `vX.Y.Z` + `scripts/actualizar-clientes.sh` (ver README, "Publicar una versión").
+- Clientes nuevos: `scripts/nuevo-cliente.sh <nombre>-web "Nombre"` (usa `starter/`).
 - Paquetes (`web.paquete` en el JSON):
   - `basico`: una sola página (index) con secciones y navegación por anclas (`#servicios`, `#galeria`…).
   - `negocio`: además páginas propias `servicios`, `galeria`, `contacto`; la navegación enlaza a páginas.
@@ -10,23 +13,24 @@
 - Material comercial (correo de captación, tarifas) en el repo privado aparte `davher890/business-web-sales` (carpeta hermana `../business-web-sales`), no en esta plantilla.
 
 ## Stack (decidido, no cambiar)
-- Astro 5, salida estática. CSS propio con variables CSS (sin Tailwind). Mínimas dependencias (solo `astro`). Sin JS salvo lo imprescindible.
+- Astro 5, salida estática. CSS propio con variables CSS (sin Tailwind). Mínimas dependencias (solo `astro`, como peerDependency). Sin JS salvo lo imprescindible.
 - Requiere Node >= 18.20.8 (recomendado 22). En esta máquina el Node del sistema es antiguo: usar `/opt/homebrew/opt/node@22/bin` en el PATH.
 - Despliegue: Cloudflare Pages (gratis), NO Workers (el asistente de "Create application" crea un Worker por defecto; hay que usar el enlace "Looking to deploy Pages?"). Build `npm run build`, salida `dist`, variable `NODE_VERSION=22`.
-- Plantilla publicada: repo privado `davher890/business-web-template` (Template repository), demo en https://business-web-template-3nu.pages.dev. Repos de cliente: `<nombre-comercio>-web`.
+- Este repo es también la **demo** (un cliente más: `astro.config.mjs` importa `./integracion.mjs`; datos en `src/data/`, fotos en `public/fotos/`), publicada en https://business-web-template-3nu.pages.dev.
 - Formulario: Web3Forms (POST HTML a `https://api.web3forms.com/submit`, `access_key` oculto, casilla de privacidad obligatoria, honeypot `botcheck`, redirección a `/gracias`).
 - Estadísticas: Cloudflare Web Analytics, solo si `analytics.cloudflareToken` no está vacío.
 - Prohibido: WordPress, Vercel, Netlify, Tailwind, integraciones de Astro innecesarias.
 
 ## Convenciones
 - TODO el contenido del cliente vive en `src/data/negocio.json`. Nunca escribir textos del cliente en los componentes.
-- Acceso a datos: en componentes `const { n, c, t, ruta, … } = ctx(Astro)` de `src/lib/negocio.ts` (datos del idioma de la página ya traducidos + textos de interfaz `t` + helpers). Fuera de páginas, `contexto()` (idioma principal). Nunca importar el JSON directamente en componentes.
-- Idiomas: `web.idiomas` (el primero sin prefijo, el resto en `/<idioma>/…`). Traducciones del cliente en `src/data/negocio.<idioma>.json` (se mezclan sobre el original: objetos por clave, listas por posición). Textos de interfaz en `src/i18n/textos.ts`. Cada página vive en `src/vistas/` y tiene dos rutas finas: `src/pages/x.astro` y `src/pages/[idioma]/x.astro`. Legales y 404 solo en el idioma principal (`traducible={false}`).
-- `astro.config.mjs` lee el JSON con `fs` (no `import`) para fijar `site` desde `web.url`.
+- Acceso a datos: en componentes `const { n, c, t, ruta, … } = ctx(Astro)` de `plantilla/lib/negocio.ts` (datos del idioma de la página ya traducidos + textos de interfaz `t` + helpers). Fuera de páginas, `contexto()` (idioma principal). Nunca importar el JSON directamente en componentes.
+- Idiomas: `web.idiomas` (el primero sin prefijo, el resto en `/<idioma>/…`). Traducciones del cliente en `src/data/negocio.<idioma>.json` (se mezclan sobre el original: objetos por clave, listas por posición). Textos de interfaz en `plantilla/i18n/textos.ts`. Cada página vive en `plantilla/vistas/` y tiene dos rutas finas: `plantilla/rutas/x.astro` y `plantilla/rutas/[idioma]/x.astro`. Legales y 404 solo en el idioma principal (`traducible={false}`).
+- `integracion.mjs` (hook `astro:config:setup`): lee `negocio.json` del cliente con `fs` para fijar `site`, define el alias Vite `@negocio` → `src/data` del cliente, `ssr.noExternal` del paquete e inyecta todas las rutas de `plantilla/rutas/` con `injectRoute`. Si añades una página, añádela a `RUTAS` en `integracion.mjs`.
+- `package.json` → `files: [integracion.mjs, plantilla/]`: la demo, `starter/` y `scripts/` no se instalan en los clientes.
 - `web.muestra: true` = web de muestra para captar un cliente: banda "Web de muestra… no es la web oficial", `noindex` en todas las páginas y `robots.txt` con `Disallow: /`. Poner a `false` al entregar.
 - Secciones opcionales (carta, galería, reservas, redes, destacados…): si están vacías no se pintan.
-- `src/pages/404.astro` es obligatorio: sin `404.html`, Pages devuelve la portada con 200 en URLs inexistentes.
-- `sitemap.xml` y `robots.txt` son endpoints propios en `src/pages/` (sin `@astrojs/sitemap`).
+- `plantilla/rutas/404.astro` es obligatorio: sin `404.html`, Pages devuelve la portada con 200 en URLs inexistentes.
+- `sitemap.xml` y `robots.txt` son endpoints propios en `plantilla/rutas/` (sin `@astrojs/sitemap`).
 - Páginas legales (`aviso-legal`, `privacidad`) se generan desde `legal`; son plantillas genéricas que hay que revisar por cliente.
 - JSON-LD LocalBusiness se genera en el layout desde el JSON (`negocio.tipoSchema`, `horarioSchema`).
 - Mobile-first, accesible (lang="es", foco visible, alt en imágenes, contraste), imágenes `loading="lazy"` salvo la portada.

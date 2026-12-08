@@ -1,6 +1,6 @@
 # Plantilla de webs para pequeños comercios
 
-Plantilla única en **Astro 5** (salida estática) para webs de peluquerías, barberías, bares, restaurantes, carnicerías… Todo el contenido de cada cliente está en **`src/data/negocio.json`** y sus fotos en **`public/fotos/`**. El código no se toca para hacer una web nueva.
+Plantilla única en **Astro 5** (salida estática) para webs de peluquerías, barberías, bares, restaurantes, carnicerías… Se distribuye como **paquete** (integración de Astro): **cada cliente tiene su propio repo con solo sus datos** (`src/data/negocio.json`) y sus fotos (`public/fotos/`). El código vive únicamente aquí; una mejora se publica una vez y llega a todos los clientes con `npm update`.
 
 - Despliegue: Cloudflare Pages (plan gratuito).
 - Formulario: Web3Forms.
@@ -8,31 +8,45 @@ Plantilla única en **Astro 5** (salida estática) para webs de peluquerías, ba
 
 ---
 
-## 1. Requisitos y cómo arrancar
+## 1. Arquitectura y cómo arrancar
 
-- **Node.js 18.20.8 o superior** (recomendado 22; hay un `.nvmrc`). Comprueba con `node -v`.
-- Git y una cuenta de GitHub.
+```
+business-web-template/  (este repo, público)          <cliente>-web/  (un repo privado por cliente)
+├── integracion.mjs   ← la integración de Astro        ├── package.json      ← depende de business-web-template#semver:^1.0.0
+├── plantilla/        ← TODO el código                 ├── astro.config.mjs  ← integrations: [plantilla()]
+│   ├── rutas/          páginas, sitemap, robots, 404  ├── src/data/negocio.json      ← contenido
+│   ├── vistas/         contenido de cada página       ├── src/data/negocio.en.json   ← traducción (opcional)
+│   ├── components/     secciones                      └── public/fotos/              ← fotos
+│   ├── layouts/        SEO, JSON-LD, cabecera, pie
+│   ├── lib/negocio.ts  lectura del JSON + idiomas
+│   ├── i18n/textos.ts  textos fijos por idioma
+│   └── styles/
+├── src/data/, public/fotos/ ← datos de la DEMO (este repo es también un cliente: la demo)
+├── starter/          ← ficheros base de un repo de cliente
+└── scripts/          ← nuevo-cliente.sh, actualizar-clientes.sh
+```
+
+La integración inyecta todas las páginas en el proyecto del cliente, apunta el alias `@negocio` a su `src/data/` y fija `site` desde `web.url`. El cliente no tiene `src/pages`, ni componentes, ni CSS.
+
+**Requisitos:** Node.js 18.20.8 o superior (recomendado 22; hay `.nvmrc`), Git, GitHub CLI (`gh`) con sesión iniciada.
 
 ```bash
 npm install
-npm run dev        # http://localhost:4321
-npm run build      # genera la web final en dist/
-npm run preview    # sirve dist/ en local para comprobarla
+npm run dev        # demo en http://localhost:4321 (con recarga al editar plantilla/)
+npm run build      # genera la demo en dist/
 ```
 
-### Estructura
+Para trabajar en la plantilla viendo un cliente concreto, en el repo del cliente: `npm link ../web-pages` (y `npm unlink business-web-template && npm install` al terminar).
 
-```
-src/data/negocio.json   ← TODO el contenido del cliente
-src/data/negocio.en.json← traducción al inglés (solo si web.idiomas incluye "en")
-src/i18n/textos.ts      ← textos fijos de la interfaz por idioma
-src/vistas/             ← contenido de cada página (compartido por todos los idiomas)
-public/fotos/           ← logo, portada y galería del cliente
-src/lib/negocio.ts      ← tipos y utilidades para leer el JSON
-src/layouts/Base.astro  ← SEO, Open Graph, JSON-LD, colores, cabecera, pie, WhatsApp
-src/components/         ← secciones (Hero, Servicios, Carta, Galeria, Horario, Ubicacion, Contacto…)
-src/pages/              ← rutas: index, servicios, galeria, contacto, gracias (+ [idioma]/…), aviso-legal, privacidad, 404, sitemap.xml, robots.txt
-```
+### Publicar una versión de la plantilla
+
+1. Haz el cambio en `plantilla/` y pruébalo con la demo (`npm run dev` / `npm run build`).
+2. Sube la versión en `package.json` siguiendo semver:
+   - **parche** `1.0.1`: arreglos; **menor** `1.1.0`: novedades compatibles (campos nuevos opcionales);
+   - **mayor** `2.0.0`: cambios que obligan a tocar el `negocio.json` de los clientes. Los clientes en `^1` **no** la reciben solos.
+3. `git commit -am "v1.1.0: …" && git tag v1.1.0 && git push && git push --tags`
+4. `scripts/actualizar-clientes.sh` → en cada repo con el topic `business-web-cliente` hace `npm update`, **comprueba que compila** y sube el `package-lock.json`. Cloudflare redespliega cada web. Si un cliente no compila, no se sube y te avisa.
+   - Solo algunos: `scripts/actualizar-clientes.sh barber-hamza-web finca-nogales-web`.
 
 ### Paquetes
 
@@ -47,8 +61,8 @@ Las secciones opcionales (carta, galería, destacados, reservas, redes, reseñas
 
 ## 2. Crear la web de un cliente nuevo
 
-1. **Copia la plantilla.** Opción recomendada: en GitHub marca este repo como *Template repository* y pulsa **Use this template** → un repo nuevo por cliente (p. ej. `web-barberia-tal`). Alternativa: una rama por cliente (`cliente/barberia-tal`) en este mismo repo.
-2. **Edita `src/data/negocio.json`:**
+1. **Crea su repo:** `scripts/nuevo-cliente.sh peluqueria-lola-web "Peluquería Lola"`. Crea `../peluqueria-lola-web` con los ficheros de `starter/`, los datos y fotos de ejemplo (sin las claves de la demo y en modo muestra), instala, y lo sube a GitHub como repo privado con el topic `business-web-cliente`.
+2. **Edita `src/data/negocio.json`** (en el repo del cliente):
    - `web.url`: dominio final con `https://` y sin barra final (se usa para canonical, sitemap y Open Graph).
    - `web.paquete`: `basico` o `negocio`.
    - `web.idiomas`: idiomas de la web, el primero es el principal. `["es"]` = solo español (sin selector). `["es", "en"]` = español + inglés en `/en/…` con selector en la cabecera (ver sección *Idiomas*).
@@ -66,7 +80,7 @@ Las secciones opcionales (carta, galería, destacados, reservas, redes, reseñas
    - Galería: 800×600 (4:3), < 150 KB cada una. Escribe un `alt` descriptivo para cada foto.
    - Logo cuadrado (SVG o PNG 512×512).
    - Comprime con https://squoosh.app (WebP, calidad 75-80).
-4. **Comprueba en local:** `npm run dev`, revisa en móvil (herramientas de desarrollador) y después `npm run build && npm run preview`. Pasa Lighthouse en Chrome (pestaña *Lighthouse*).
+4. **Comprueba en local** (en el repo del cliente): `npm run dev`, revisa en móvil (herramientas de desarrollador) y después `npm run build && npm run preview`. Pasa Lighthouse en Chrome (pestaña *Lighthouse*).
 
 ---
 
@@ -77,7 +91,7 @@ Las secciones opcionales (carta, galería, destacados, reservas, redes, reseñas
    - Objetos por clave: `{"negocio": {"eslogan": "…"}}` traduce solo el eslogan.
    - Listas **posición a posición, en el mismo orden**: en `servicios`, `horario`, `galeria`, `destacados`, `preguntas`… pon un elemento por cada uno del original con los campos a traducir (lo que no pongas, como `precio`, se queda igual). Ver `negocio.en.json` de ejemplo.
    - Si falta el fichero, el build avisa y se usan los textos del idioma principal.
-3. Los textos fijos de la interfaz (botones, menús, formulario) están en `src/i18n/textos.ts` en español e inglés. Para otro idioma (fr, de…), copia el bloque `es` y tradúcelo; si no, se verán en español.
+3. Los textos fijos de la interfaz (botones, menús, formulario) están en `plantilla/i18n/textos.ts` (aquí, en la plantilla) en español e inglés. Para otro idioma (fr, de…), copia el bloque `es` y tradúcelo; si no, se verán en español.
 4. Las páginas **legales** solo existen en el idioma principal (son textos de la ley española); desde otros idiomas se enlazan marcadas como *"(in Spanish)"*. La 404 también es única.
 5. SEO: cada página lleva `hreflang` y `x-default`, `<html lang>` y `og:locale` correctos, y el sitemap incluye todas las versiones.
 
@@ -102,7 +116,7 @@ Las secciones opcionales (carta, galería, destacados, reservas, redes, reseñas
 
 Notas:
 - Las URL salen sin `.html` (`/servicios`); Pages redirige `/servicios.html` → `/servicios` solo.
-- `src/pages/404.astro` genera `404.html`. Es imprescindible: sin él, Pages sirve la portada con código 200 en cualquier URL inexistente (malo para SEO).
+- `plantilla/rutas/404.astro` genera `404.html`. Es imprescindible: sin él, Pages sirve la portada con código 200 en cualquier URL inexistente (malo para SEO).
 
 ---
 

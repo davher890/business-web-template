@@ -1,8 +1,7 @@
 {
-  "name": "webs-comercios",
+  "name": "business-web-template",
   "type": "module",
   "version": "1.0.0",
-  "private": true,
   "engines": {
     "node": ">=18.20.8"
   },
@@ -11,7 +10,24 @@
     "build": "astro build",
     "preview": "astro preview"
   },
-  "dependencies": {
+  "description": "Plantilla de webs para pequeños comercios (integración de Astro). Los clientes solo aportan src/data/negocio.json y public/fotos/.",
+  "keywords": [
+    "astro-integration",
+    "astro-component",
+    "withastro"
+  ],
+  "license": "UNLICENSED",
+  "exports": {
+    ".": "./integracion.mjs"
+  },
+  "files": [
+    "integracion.mjs",
+    "plantilla/"
+  ],
+  "peerDependencies": {
+    "astro": "^5.0.0"
+  },
+  "devDependencies": {
     "astro": "^5.0.0"
   }
 }
