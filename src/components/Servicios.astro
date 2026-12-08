@@ -1,15 +1,18 @@
 ---
-import { n, tieneServicios } from '../lib/negocio';
-interface Props { titulo?: string; nivel?: 'h1' | 'h2' }
-const { titulo = 'Servicios y precios', nivel = 'h2' } = Astro.props;
+import { n, tieneServicios, esNegocio } from '../lib/negocio';
+interface Props { titulo?: string; nivel?: 'h1' | 'h2'; limite?: number }
+const { titulo = 'Servicios y precios', nivel = 'h2', limite } = Astro.props;
 const Titulo = nivel;
+// En la portada del paquete "negocio" se puede limitar y enlazar a /servicios con la lista completa.
+const servicios = limite ? n.servicios.slice(0, limite) : n.servicios;
+const hayMas = esNegocio && limite !== undefined && n.servicios.length > limite;
 ---
 {tieneServicios && (
   <section id="servicios" class="seccion" aria-labelledby="servicios-titulo">
     <div class="contenedor">
       <Titulo id="servicios-titulo">{titulo}</Titulo>
       <ul class="rejilla lista-tarjetas">
-        {n.servicios.map((s) => (
+        {servicios.map((s) => (
           <li class="tarjeta">
             <div class="precio-linea">
               <h3>{s.nombre}</h3>
@@ -19,6 +22,7 @@ const Titulo = nivel;
           </li>
         ))}
       </ul>
+      {hayMas && <p class="mas"><a class="boton boton--secundario" href="/servicios">Ver todos los servicios y precios</a></p>}
     </div>
   </section>
 )}
@@ -26,4 +30,5 @@ const Titulo = nivel;
 <style>
   .lista-tarjetas { list-style: none; margin: 0; padding: 0; }
   h3 { margin: 0; }
+  .mas { margin-top: 1.5rem; }
 </style>

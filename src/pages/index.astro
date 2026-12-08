@@ -13,7 +13,7 @@ import { esNegocio } from '../lib/negocio';
 <Base>
   <Hero />
   <Destacados />
-  <Servicios />
+  <Servicios limite={esNegocio ? 6 : undefined} />
   <Carta />
   <Galeria limite={esNegocio ? 4 : undefined} />
   <Horario />
