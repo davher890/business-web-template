@@ -12,6 +12,6 @@
   },
   "dependencies": {
     "astro": "^5.0.0",
-    "business-web-template": "github:davher890/business-web-template#semver:^1.0.0"
+    "business-web-template": "git+https://github.com/davher890/business-web-template.git#semver:^1.0.0"
   }
 }
