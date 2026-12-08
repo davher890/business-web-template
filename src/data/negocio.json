@@ -2,7 +2,8 @@
   "web": {
     "url": "https://business-web-template-3nu.pages.dev",
     "paquete": "negocio",
-    "idioma": "es"
+    "idioma": "es",
+    "muestra": false
   },
   "negocio": {
     "nombre": "Peluquería Ejemplo",

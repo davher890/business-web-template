@@ -7,7 +7,7 @@ export interface SeccionCarta { seccion: string; platos: Plato[] }
 export interface Foto { src: string; alt: string }
 
 export interface Negocio {
-  web: { url: string; paquete: 'basico' | 'negocio'; idioma: string };
+  web: { url: string; paquete: 'basico' | 'negocio'; idioma: string; muestra?: boolean };
   negocio: {
     nombre: string; eslogan: string; descripcion: string; tipoSchema: string;
     logo?: string; fotoPortada?: string;
@@ -37,6 +37,8 @@ export const n = datos as Negocio;
 export const c = n.contacto;
 
 export const esNegocio = n.web.paquete === 'negocio';
+/** Web de muestra para enseñar a un posible cliente: aviso visible + noindex en todo. */
+export const esMuestra = n.web.muestra === true;
 
 export const tieneCarta = (n.carta ?? []).some((s) => s.platos?.length);
 export const tieneGaleria = (n.galeria ?? []).length > 0;

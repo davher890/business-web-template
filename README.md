@@ -48,6 +48,7 @@ Las secciones opcionales (carta, galería, destacados, reservas, redes, reseñas
 2. **Edita `src/data/negocio.json`:**
    - `web.url`: dominio final con `https://` y sin barra final (se usa para canonical, sitemap y Open Graph).
    - `web.paquete`: `basico` o `negocio`.
+   - `web.muestra`: `true` mientras sea una muestra para enseñar al cliente (aviso visible y oculta a Google). **Ponlo a `false` al entregar.**
    - `negocio.tipoSchema`: tipo de [schema.org](https://schema.org/LocalBusiness) — `HairSalon`, `BarberShop`, `BeautySalon`, `Restaurant`, `BarOrPub`, `CafeOrCoffeeShop`, `Butcher`… (si dudas, `LocalBusiness`).
    - `contacto.whatsapp`: solo dígitos con prefijo `34` (ej. `34600123456`).
    - `contacto.googleMaps` y `contacto.resenasGoogle`: enlaces de la ficha de Google Business (en la ficha: *Compartir* y *Pedir reseñas*).
@@ -123,7 +124,7 @@ Notas:
 ## 6. Checklist antes de entregar
 
 - [ ] Textos revisados por el cliente (nombre, eslogan, descripción, servicios, precios, horario). Sin faltas.
-- [ ] `web.url` con el dominio final; `paquete` correcto.
+- [ ] `web.url` con el dominio final; `paquete` correcto; **`muestra: false`**.
 - [ ] Fotos reales del cliente, comprimidas, con `alt` descriptivo; sin marcadores de ejemplo.
 - [ ] Teléfono y WhatsApp probados desde el móvil (botón flotante y portada).
 - [ ] Enlace de reservas, Instagram/Facebook y reseñas de Google funcionan (o están vacíos).

@@ -95,3 +95,9 @@ a:hover { text-decoration-thickness: 2px; }
   background: color-mix(in srgb, var(--acento) 20%, var(--fondo));
   border-left: 4px solid var(--acento);
 }
+
+/* Aviso del modo muestra (web.muestra: true) */
+.banda-muestra {
+  margin: 0; padding: .5rem 1rem; text-align: center; font-size: .9rem; font-weight: 600;
+  background: #1f1f1f; color: #fff;
+}

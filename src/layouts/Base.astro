@@ -3,7 +3,7 @@ import '../styles/global.css';
 import Cabecera from '../components/Cabecera.astro';
 import Pie from '../components/Pie.astro';
 import WhatsAppFlotante from '../components/WhatsAppFlotante.astro';
-import { n, c, direccionCompleta } from '../lib/negocio';
+import { n, c, esMuestra } from '../lib/negocio';
 
 interface Props {
   titulo?: string;
@@ -50,7 +50,7 @@ const jsonLd = {
     <title>{tituloCompleto}</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={canonica.href} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {(noindex || esMuestra) && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content={e.primario} />
     {n.negocio.logo && <link rel="icon" href={n.negocio.logo} />}
 
@@ -77,6 +77,11 @@ const jsonLd = {
   </head>
   <body>
     <a class="saltar" href="#contenido">Saltar al contenido</a>
+    {esMuestra && (
+      <p class="banda-muestra" role="note">
+        Web de muestra: propuesta de diseño para {n.negocio.nombre}. No es la web oficial del negocio.
+      </p>
+    )}
     <Cabecera />
     <main id="contenido">
       <slot />

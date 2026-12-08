@@ -22,6 +22,7 @@
 - TODO el contenido del cliente vive en `src/data/negocio.json`. Nunca escribir textos del cliente en los componentes.
 - Acceso a datos: importar `src/lib/negocio.ts` (tipos + helpers: `enlace()`, `telHref`, `waHref`, `mapaEmbed`…).
 - `astro.config.mjs` lee el JSON con `fs` (no `import`) para fijar `site` desde `web.url`.
+- `web.muestra: true` = web de muestra para captar un cliente: banda "Web de muestra… no es la web oficial", `noindex` en todas las páginas y `robots.txt` con `Disallow: /`. Poner a `false` al entregar.
 - Secciones opcionales (carta, galería, reservas, redes, destacados…): si están vacías no se pintan.
 - `src/pages/404.astro` es obligatorio: sin `404.html`, Pages devuelve la portada con 200 en URLs inexistentes.
 - `sitemap.xml` y `robots.txt` son endpoints propios en `src/pages/` (sin `@astrojs/sitemap`).
