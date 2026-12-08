@@ -24,6 +24,7 @@ export interface Negocio {
   carta?: SeccionCarta[];
   galeria?: Foto[];
   destacados?: string[];
+  preguntas?: { pregunta: string; respuesta: string }[];
   estilo: {
     primario: string; primarioTexto: string; acento: string; fondo: string;
     fondoAlt: string; texto: string; fuenteTitulos: string; fuenteTexto: string;

@@ -53,6 +53,7 @@ Las secciones opcionales (carta, galería, destacados, reservas, redes, reseñas
    - `contacto.whatsapp`: solo dígitos con prefijo `34` (ej. `34600123456`).
    - `contacto.googleMaps` y `contacto.resenasGoogle`: enlaces de la ficha de Google Business (en la ficha: *Compartir* y *Pedir reseñas*).
    - `horario` (lo que se lee en la web) y `horarioSchema` (formato schema.org: `Mo`, `Tu`, `We`, `Th`, `Fr`, `Sa`, `Su`, p. ej. `"Tu-Fr 10:00-20:00"`).
+   - `preguntas` (opcional): preguntas frecuentes `[{pregunta, respuesta}]`; se muestran desplegables sin JS.
    - `servicios` o `carta` (para restaurantes puedes dejar `servicios: []` y rellenar `carta`).
    - `estilo`: colores de la marca. Comprueba el contraste de `primarioTexto` sobre `primario` y de `texto` sobre `fondo` (mínimo 4.5:1, p. ej. con https://webaim.org/resources/contrastchecker/).
    - `legal`: datos del titular para el aviso legal y la privacidad.

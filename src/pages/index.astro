@@ -8,6 +8,7 @@ import Galeria from '../components/Galeria.astro';
 import Horario from '../components/Horario.astro';
 import Ubicacion from '../components/Ubicacion.astro';
 import Contacto from '../components/Contacto.astro';
+import Preguntas from '../components/Preguntas.astro';
 import { esNegocio } from '../lib/negocio';
 ---
 <Base>
@@ -17,6 +18,7 @@ import { esNegocio } from '../lib/negocio';
   <Carta />
   <Galeria limite={esNegocio ? 4 : undefined} />
   <Horario />
+  <Preguntas />
   <Ubicacion />
   <Contacto />
 </Base>

@@ -55,6 +55,10 @@
     "Cita por WhatsApp en minutos",
     "Accesible y con zona infantil"
   ],
+  "preguntas": [
+    { "pregunta": "¿Hace falta pedir cita?", "respuesta": "Recomendamos pedir cita por WhatsApp o en la web de reservas, pero si hay hueco te atendemos sin cita." },
+    { "pregunta": "¿Cortáis el pelo a niños?", "respuesta": "Sí, tenemos corte infantil para menores de 12 años y una zona para que esperen entretenidos." }
+  ],
   "estilo": {
     "primario": "#7a2e4a",
     "primarioTexto": "#ffffff",

@@ -1,0 +1,27 @@
+---
+import { n } from '../lib/negocio';
+const preguntas = n.preguntas ?? [];
+---
+{preguntas.length > 0 && (
+  <section id="preguntas" class="seccion" aria-labelledby="preguntas-titulo">
+    <div class="contenedor">
+      <h2 id="preguntas-titulo">Preguntas frecuentes</h2>
+      <div class="preguntas">
+        {preguntas.map((p) => (
+          <details class="tarjeta">
+            <summary>{p.pregunta}</summary>
+            <p>{p.respuesta}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .preguntas { display: grid; gap: .75rem; max-width: 48rem; }
+  summary { cursor: pointer; font-weight: 600; list-style-position: outside; padding-left: .25rem; }
+  summary::marker { color: var(--primario); }
+  details[open] summary { margin-bottom: .5rem; }
+  details p { margin: 0; }
+</style>
