@@ -1,6 +1,6 @@
 ---
-import { ctx, idiomas, multiidioma, ruta, rutaSinIdioma } from '../lib/negocio';
-import { nombresIdioma } from '../i18n/textos';
+import { ctx, idiomas, multiidioma, ruta, rutaSinIdioma } from '@plantilla/lib/negocio';
+import { nombresIdioma } from '@plantilla/i18n/textos';
 interface Props { traducible?: boolean }
 const { traducible = true } = Astro.props;
 const { n, t, lang, navegacion, ruta: r } = ctx(Astro);

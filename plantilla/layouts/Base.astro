@@ -1,10 +1,12 @@
 ---
-import '../styles/global.css';
-import Cabecera from '../components/Cabecera.astro';
-import Pie from '../components/Pie.astro';
-import WhatsAppFlotante from '../components/WhatsAppFlotante.astro';
-import { ctx, idiomas, idiomaPrincipal, multiidioma, ruta, rutaSinIdioma } from '../lib/negocio';
-import { textos } from '../i18n/textos';
+import '@plantilla/styles/global.css';
+// The site's own design (src/styles/web.css in the client repo), after the base styles.
+import '@tema/styles/web.css';
+import Cabecera from '@tema/components/Cabecera.astro';
+import Pie from '@tema/components/Pie.astro';
+import WhatsAppFlotante from '@tema/components/WhatsAppFlotante.astro';
+import { ctx, idiomas, idiomaPrincipal, multiidioma, ruta, rutaSinIdioma } from '@plantilla/lib/negocio';
+import { textos } from '@plantilla/i18n/textos';
 
 interface Props {
   titulo?: string;
@@ -87,7 +89,7 @@ const jsonLd = {
       <link rel="preload" href={f.archivo} as="font" type="font/woff2" crossorigin />
     ))}
     <style is:inline set:html={variables}></style>
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)}></script>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
 
     {n.analytics.cloudflareToken && !import.meta.env.DEV && (
       <script

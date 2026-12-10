@@ -26,7 +26,7 @@ business-web-template/  (este repo, público)          <cliente>-web/  (un repo 
 └── scripts/          ← nuevo-cliente.sh, actualizar-clientes.sh
 ```
 
-La integración inyecta todas las páginas en el proyecto del cliente, apunta el alias `@negocio` a su `src/data/` y fija `site` desde `web.url`. El cliente no tiene `src/pages`, ni componentes, ni CSS.
+La integración inyecta todas las páginas en el proyecto del cliente, apunta el alias `@negocio` a su `src/data/` y fija `site` desde `web.url`. El cliente no tiene `src/pages`; su diseño propio (CSS y, si quiere, secciones) va en `src/styles/` y `src/components/` (ver *Diseño propio de cada web*).
 
 **Requisitos:** Node.js 18.20.8 o superior (recomendado 22; hay `.nvmrc`), Git, GitHub CLI (`gh`) con sesión iniciada.
 
@@ -36,7 +36,7 @@ npm run dev        # demo en http://localhost:4321 (con recarga al editar planti
 npm run build      # genera la demo en dist/
 ```
 
-Para trabajar en la plantilla viendo un cliente concreto, en el repo del cliente: `npm link ../web-pages` (y `npm unlink business-web-template && npm install` al terminar).
+Para probar la plantilla sin publicar en un cliente concreto: aquí `npm pack --pack-destination /tmp` y en el repo del cliente `npm install /tmp/business-web-template-X.Y.Z.tgz` (luego `git checkout package.json package-lock.json && npm install` para volver). Evita `npm link`: con enlaces simbólicos Astro no compila los estilos de las páginas inyectadas.
 
 ### Publicar una versión de la plantilla
 
@@ -154,7 +154,68 @@ Notas:
 
 ---
 
-## 6. Checklist antes de entregar
+## 6. Diseño propio de cada web
+
+La plantilla da la **funcionalidad** (datos, idiomas, SEO, legales, formulario, panel) y un **diseño por defecto**. El diseño de cada web vive **en su propio repo**, para que no se parezcan entre sí:
+
+| En el repo del cliente | Qué hace |
+|---|---|
+| `src/styles/web.css` | Hoja de estilos de esa web. Se carga después de la base: tipografía, maquetación, fondos, animaciones… |
+| `src/components/<Nombre>.astro` | Sustituye una sección de la plantilla (`Hero`, `Cabecera`, `Servicios`, `Pie`…). |
+| `src/vistas/<Página>.astro` | Sustituye una página entera (`Inicio`, `Servicios`, `Galeria`, `Contacto`, `Gracias`), p. ej. para cambiar el orden de las secciones. |
+
+Las rutas son las mismas que en `plantilla/`. Para rehacer la portada:
+
+```bash
+cp node_modules/business-web-template/plantilla/components/Hero.astro src/components/
+```
+
+y edítala. Los componentes copiados siguen funcionando porque importan con `@plantilla/…` (siempre la plantilla) y `@tema/…` (la versión del cliente si existe, si no la de la plantilla). Para leer los datos se usa `ctx(Astro)` de `@plantilla/lib/negocio`: es el **contrato** entre plantilla y webs, y cambiarlo de forma incompatible es una versión mayor.
+
+- Un componente sustituido **ya no recibe las mejoras** de la plantilla en esa sección: sustituye solo lo que da personalidad (portada, cabecera…) y deja el resto.
+- Al compilar, el log muestra `Diseño propio: …` con lo que el cliente sustituye. Si añades un fichero con `npm run dev` en marcha, reinícialo.
+- `scripts/nuevo-cliente.sh` crea `src/styles/web.css` vacío con instrucciones. Sigue la guía [`docs/estetica.md`](docs/estetica.md).
+
+## 7. Panel de administración para el cliente (opcional)
+
+El cliente entra en `https://su-web/admin` con su email y contraseña y edita **los textos**: frase principal, descripción, destacados, contacto (teléfono, WhatsApp, email), horario, servicios, carta y preguntas frecuentes, en cada idioma. Las fotos, colores y datos legales siguen en el repo (de momento).
+
+**Cómo funciona:** la web sigue siendo estática. Los textos viven en Supabase (un solo proyecto para todos los clientes):
+
+1. El cliente edita y pulsa **Guardar borrador** (la web no cambia).
+2. Pulsa **Publicar en la web**: el borrador pasa a "publicado" y Supabase llama al *deploy hook* de Cloudflare Pages.
+3. Cloudflare recompila la web; al compilar, la integración lee los textos publicados y los aplica sobre el `negocio.json` del repo. En 1–2 minutos está en línea.
+
+Si Supabase no responde al compilar, la compilación **falla a propósito** y Cloudflare mantiene la versión anterior (mejor eso que publicar textos viejos). Los campos editables están en `plantilla/admin/fields.mjs` y **todas las llamadas a Supabase en `plantilla/admin/supabase.mjs`** (los usan el panel, la compilación —`plantilla/admin/build.mjs`— y el alta). El código del panel está en inglés; lo que ve el cliente, en español.
+
+### Puesta en marcha (una vez)
+
+1. En tu proyecto de Supabase, **SQL Editor** → pega y ejecuta [`supabase/schema.sql`](supabase/schema.sql). Crea el esquema de Postgres **`web`** (separado de `public` y de lo que ya tengas) con las tablas `sites`, `admins` y `deploy_hooks`, protegidas con RLS: cada usuario solo ve y edita el borrador de sus webs.
+2. **Project Settings → Data API → Exposed schemas**: añade `web` y guarda. Sin esto la API responde que el esquema no existe.
+3. Ten a mano de *Project Settings → API Keys*: la **URL del proyecto**, la **publishable key** (`sb_publishable_…`, pública) y la **secret key** (`sb_secret_…`, secreta: solo en tu ordenador, nunca en un repo ni en un chat). Valen también las antiguas *anon* y *service_role*.
+4. Recomendado: en *Authentication → Sign In / Providers* desactiva **Allow new users to sign up** (las cuentas las creas tú con el script).
+
+### Activar el panel en un cliente
+
+1. En Cloudflare Pages → el proyecto del cliente → *Settings → Builds → Deploy hooks* → **Add deploy hook** (rama `main`). Copia la URL.
+2. Desde esta carpeta, con las claves en un fichero `.env` (git lo ignora) con `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` y `SUPABASE_SECRET_KEY`:
+   ```bash
+   node --env-file=.env scripts/admin-setup.mjs ../peluqueria-lola-web cliente@correo.es --hook https://api.cloudflare.com/…
+   ```
+   Añade el bloque `admin` al `negocio.json` del cliente, sube sus textos actuales a Supabase, guarda el deploy hook, crea el usuario con una **contraseña aleatoria** (la imprime) y le da acceso. Se puede repetir: no pisa textos ni contraseñas existentes. Para dar acceso a otra persona, repítelo con su email.
+3. En el repo del cliente: `git commit -am "Activar panel" && git push`. Cloudflare publica `/admin`.
+4. Entrégale al cliente la dirección `/admin`, su email y la contraseña (en persona); puede cambiarla en el panel.
+
+```json
+"admin": { "supabaseUrl": "https://xxxx.supabase.co", "supabaseKey": "sb_publishable_…", "site": "peluqueria-lola" }
+```
+
+- **Desde que el panel está activo, los textos buenos están en Supabase**, no en el `negocio.json` del repo (que queda como respaldo y para el resto de datos). Si cambias un texto en el repo, no se verá: cámbialo en el panel.
+- Compilar en local sin conexión: `NEGOCIO_LOCAL=1 npm run dev` (usa los textos del repo).
+- `/admin` lleva `noindex` y no aparece en el sitemap. Solo existe si el cliente tiene el bloque `admin`.
+- Cada publicación es una compilación en Cloudflare (500 al mes gratis por cuenta); el panel permite como mucho una por minuto.
+
+## 8. Checklist antes de entregar
 
 - [ ] Si es multiidioma: `negocio.<idioma>.json` revisado por un nativo y con el mismo número/orden de servicios, horario, preguntas… que `negocio.json`.
 - [ ] Textos revisados por el cliente (nombre, eslogan, descripción, servicios, precios, horario). Sin faltas.

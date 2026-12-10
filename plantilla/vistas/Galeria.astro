@@ -1,7 +1,7 @@
 ---
-import Base from '../layouts/Base.astro';
-import Galeria from '../components/Galeria.astro';
-import { ctx } from '../lib/negocio';
+import Base from '@plantilla/layouts/Base.astro';
+import Galeria from '@tema/components/Galeria.astro';
+import { ctx } from '@plantilla/lib/negocio';
 const { t } = ctx(Astro);
 ---
 <Base titulo={t.galeria}>

@@ -1,0 +1,130 @@
+---
+// Client admin panel (/admin). Only generated when negocio.json has an "admin" block.
+// A static page: sign-in and editing talk to Supabase straight from the browser through
+// ../admin/supabase.mjs (publishable key; permissions come from row level security in supabase/schema.sql).
+// Everything the client sees is in Spanish.
+import '../styles/global.css';
+import { contexto, idiomas as languages, idiomaPrincipal as mainLanguage } from '../lib/negocio';
+import { nombresIdioma as languageNames } from '../i18n/textos';
+import business from '@negocio/negocio.json';
+import { GROUPS, extractTexts } from '../admin/fields.mjs';
+
+const { n } = contexto();
+const translationFiles = import.meta.glob<{ default: unknown }>('@negocio/negocio.*.json', { eager: true });
+const translationOf = (lang: string) =>
+  Object.entries(translationFiles).find(([path]) => path.endsWith(`/negocio.${lang}.json`))?.[1]?.default ?? {};
+
+// The site's current texts: starting point when the draft is empty.
+const initial = Object.fromEntries(
+  languages.map((lang) => [lang, lang === mainLanguage ? extractTexts(business) : extractTexts(translationOf(lang), true)]),
+);
+
+const config = {
+  supabaseUrl: n.admin!.supabaseUrl,
+  supabaseKey: n.admin!.supabaseKey,
+  site: n.admin!.site,
+  languages,
+  mainLanguage,
+  languageNames: Object.fromEntries(languages.map((lang) => [lang, languageNames[lang] ?? lang])),
+  groups: GROUPS,
+  initial,
+};
+const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
+const style = n.estilo;
+const cssVariables = `:root{--primario:${style.primario};--primario-texto:${style.primarioTexto};--acento:${style.acento};--fondo:#f7f7f5;--fondo-alt:#ecebe7;--texto:#1d1d1f;--fuente-titulos:system-ui,-apple-system,'Segoe UI',sans-serif;--fuente-texto:system-ui,-apple-system,'Segoe UI',sans-serif;}`;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Panel · {n.negocio.nombre}</title>
+    {n.negocio.logo && <link rel="icon" href={n.negocio.logo} />}
+    <style is:inline set:html={cssVariables}></style>
+    <script type="application/json" id="panel-config" set:html={configJson}></script>
+  </head>
+  <body class="panel">
+    <header class="panel__bar">
+      <div class="contenedor panel__row">
+        <strong>Panel · {n.negocio.nombre}</strong>
+        <div class="panel__account" id="panel-account" hidden>
+          <a href="/" target="_blank" rel="noopener">Ver la web</a>
+          <button type="button" class="link" id="panel-change-password">Cambiar contraseña</button>
+          <button type="button" class="link" id="panel-sign-out">Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="contenedor panel__main">
+      <p class="panel__status" id="panel-status" role="status" aria-live="polite"></p>
+
+      <form id="panel-login" class="panel__box" hidden>
+        <h1>Entrar</h1>
+        <div class="campo"><label for="login-email">Email</label><input id="login-email" type="email" autocomplete="username" required /></div>
+        <div class="campo"><label for="login-password">Contraseña</label><input id="login-password" type="password" autocomplete="current-password" required /></div>
+        <button class="boton" type="submit">Entrar</button>
+      </form>
+
+      <form id="panel-password" class="panel__box" hidden>
+        <h1>Cambiar contraseña</h1>
+        <div class="campo"><label for="new-password">Nueva contraseña (mínimo 10 caracteres)</label><input id="new-password" type="password" autocomplete="new-password" minlength="10" required /></div>
+        <div class="botones">
+          <button class="boton" type="submit">Guardar contraseña</button>
+          <button class="boton boton--secundario" type="button" id="new-password-cancel">Cancelar</button>
+        </div>
+      </form>
+
+      <form id="panel-editor" novalidate hidden>
+        <div class="panel__header">
+          <div>
+            <h1>Textos de la web</h1>
+            <p class="panel__dates" id="panel-dates"></p>
+          </div>
+          <div class="botones">
+            <button class="boton boton--secundario" type="button" id="panel-save">Guardar borrador</button>
+            <button class="boton" type="button" id="panel-publish">Publicar en la web</button>
+          </div>
+        </div>
+        <p class="panel__help">Guarda tantas veces como quieras: la web no cambia hasta que pulses <strong>Publicar</strong>. Tras publicar, los cambios tardan uno o dos minutos en verse.</p>
+        <div class="panel__languages" id="panel-languages" role="group" aria-label="Idioma que estás editando"></div>
+        <div id="panel-groups"></div>
+      </form>
+    </main>
+
+    <script>
+      import { startPanel } from '../admin/panel.mjs';
+      startPanel();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .panel { background: var(--fondo); }
+  .panel [hidden] { display: none !important; }
+  .panel__bar { background: #fff; border-bottom: 1px solid var(--fondo-alt); position: sticky; top: 0; z-index: 10; }
+  .panel__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; padding-block: .75rem; }
+  .panel__account { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; font-size: .95rem; }
+  .panel .link { background: none; border: 0; padding: 0; font: inherit; color: var(--primario); text-decoration: underline; cursor: pointer; }
+  .panel__main { padding-block: 1.5rem 5rem; max-width: 52rem; }
+  .panel h1 { font-size: 1.6rem; }
+  .panel__box { max-width: 26rem; margin: 2rem auto; padding: 1.5rem; background: #fff; border-radius: 1rem; border: 1px solid var(--fondo-alt); }
+  .panel__status:empty { display: none; }
+  .panel__status { padding: .75rem 1rem; border-radius: .6rem; background: #e8f3ea; border-left: 4px solid #2f7d43; }
+  .panel__status[data-kind="error"] { background: #fbeaea; border-left-color: #b3261e; }
+  .panel__header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+  .panel__dates, .panel__help, .panel .note { color: #555; font-size: .92rem; }
+  .panel__languages { display: flex; gap: .5rem; margin-block: 1rem; }
+  .panel__languages:empty { display: none; }
+  .panel__languages button[aria-pressed="true"] { background: var(--primario); color: var(--primario-texto); }
+  .panel details.group { background: #fff; border: 1px solid var(--fondo-alt); border-radius: 1rem; margin-bottom: 1rem; }
+  .panel details.group > summary { padding: 1rem 1.25rem; cursor: pointer; font-weight: 700; font-size: 1.1rem; }
+  .panel .group__body { padding: 0 1.25rem 1.25rem; }
+  .panel .item { border: 1px solid var(--fondo-alt); border-radius: .75rem; padding: 1rem; margin: 0 0 1rem; }
+  .panel .item legend { font-weight: 600; padding-inline: .25rem; }
+  .panel .item__buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .panel .small { min-height: 2.25rem; padding: .35rem .85rem; font-size: .9rem; }
+  .panel .danger { border-color: #b3261e; color: #b3261e; background: transparent; }
+  .panel .campo :is(input, textarea):user-invalid { border-color: #b3261e; }
+  .panel .hint { margin: .15rem 0 0; font-size: .85rem; color: #666; }
+</style>
