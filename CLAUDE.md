@@ -33,5 +33,6 @@
 - `sitemap.xml` y `robots.txt` son endpoints propios en `plantilla/rutas/` (sin `@astrojs/sitemap`).
 - Páginas legales (`aviso-legal`, `privacidad`) se generan desde `legal`; son plantillas genéricas que hay que revisar por cliente.
 - JSON-LD LocalBusiness se genera en el layout desde el JSON (`negocio.tipoSchema`, `horarioSchema`).
+- Diseño y aspecto (cambios en `plantilla/` o el `estilo` de un cliente): seguir `docs/estetica.md` (guía estética contra el diseño genérico, adaptada a este stack).
 - Mobile-first, accesible (lang="es", foco visible, alt en imágenes, contraste), imágenes `loading="lazy"` salvo la portada.
 - Textos y README en español. Nunca usar datos de comercios reales en el ejemplo.
