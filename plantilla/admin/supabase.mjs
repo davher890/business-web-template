@@ -1,99 +1,109 @@
-// ÚNICO punto de acceso a Supabase. Lo usan el panel (/admin, navegador), la integración al compilar
-// y scripts/alta-panel.mjs. Sin dependencias: Auth y REST (PostgREST) con fetch.
+// The ONLY place that talks to Supabase. Used by the panel (/admin, browser), by the build (build.mjs)
+// and by scripts/admin-setup.mjs. No dependencies: Auth and REST (PostgREST) through fetch.
 //
-// Claves: vale tanto el formato nuevo (sb_publishable_… / sb_secret_…) como el antiguo (JWT anon / service_role).
-// La clave va siempre en "apikey"; solo si es un JWT antiguo se repite como Bearer (las nuevas no lo admiten).
-// Con sesión de usuario, el Bearer es el token del usuario y la RLS decide qué puede hacer.
+// Tables and functions live in the Postgres schema "web" (supabase/schema.sql), which must be exposed
+// in the Data API; PostgREST picks it from the Accept-Profile / Content-Profile headers.
+//
+// Keys: both the new format (sb_publishable_… / sb_secret_…) and the legacy one (anon / service_role JWT)
+// work. The key always goes in "apikey"; only a legacy JWT is repeated as Bearer (new keys reject that).
+// With a user session the Bearer is the user's token and row level security decides what they can do.
 
-/** Mensajes de Supabase Auth que verá el cliente, en español. */
-const MENSAJES = {
+const SCHEMA = 'web';
+const SITE_COLUMNS = 'name,draft,published_at,updated_at';
+
+/** Supabase Auth messages the client may see, in Spanish. */
+const MESSAGES = {
   'Invalid login credentials': 'Email o contraseña incorrectos.',
   'Email not confirmed': 'Tu email aún no está confirmado.',
   'New password should be different from the old password.': 'La contraseña nueva debe ser distinta de la actual.',
 };
 
-export class ErrorSupabase extends Error {
-  constructor(mensaje, estado, datos) {
-    super(MENSAJES[mensaje] ?? mensaje);
-    this.estado = estado;
-    this.datos = datos;
+export class SupabaseError extends Error {
+  constructor(message, status, data) {
+    super(MESSAGES[message] ?? message);
+    this.status = status;
+    this.data = data;
   }
 }
 
 /**
- * @param {{ url: string, clave: string }} opciones  clave = publishable/anon (navegador y compilación) o secret/service_role (solo scripts locales)
+ * @param {{ url: string, key: string }} options  key = publishable/anon (browser and build) or secret/service_role (local scripts only)
  */
-export function crearSupabase({ url, clave }) {
+export function createSupabase({ url, key }) {
   const base = url.replace(/\/$/, '');
-  const esJwt = clave.startsWith('eyJ');
+  const isJwt = key.startsWith('eyJ');
 
-  async function pedir(ruta, { metodo = 'GET', cuerpo, token, cabeceras = {} } = {}) {
-    const bearer = token ?? (esJwt ? clave : null);
-    const respuesta = await fetch(`${base}${ruta}`, {
-      method: metodo,
+  async function request(path, { method = 'GET', body, token, headers = {} } = {}) {
+    const bearer = token ?? (isJwt ? key : null);
+    const profile = path.startsWith('/rest/') ? { 'Accept-Profile': SCHEMA, 'Content-Profile': SCHEMA } : {};
+    const response = await fetch(`${base}${path}`, {
+      method,
       headers: {
-        apikey: clave,
+        apikey: key,
         ...(bearer && { Authorization: `Bearer ${bearer}` }),
-        ...(cuerpo !== undefined && { 'Content-Type': 'application/json' }),
-        ...cabeceras,
+        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        ...profile,
+        ...headers,
       },
-      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
-    const texto = await respuesta.text();
-    let datos = null;
-    try { datos = texto ? JSON.parse(texto) : null; } catch { datos = texto; }
-    if (!respuesta.ok) {
-      const mensaje = datos?.error_description || datos?.msg || datos?.message || `Error ${respuesta.status}`;
-      throw new ErrorSupabase(mensaje, respuesta.status, datos);
+    const text = await response.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+    if (!response.ok) {
+      const message = data?.code === 'PGRST106'
+        ? `El esquema "${SCHEMA}" no está expuesto en Supabase: Project Settings → Data API → Exposed schemas → añade "${SCHEMA}".`
+        : data?.error_description || data?.msg || data?.message || `Error ${response.status}`;
+      throw new SupabaseError(message, response.status, data);
     }
-    return datos;
+    return data;
   }
 
-  const web = (id) => `id=eq.${encodeURIComponent(id)}`;
+  const bySite = (id) => `id=eq.${encodeURIComponent(id)}`;
 
   return {
-    // ---------- Público (clave publishable/anon) ----------
-    /** Textos publicados de una web ({ es: {…}, en: {…} }) o null. Lo usa la integración al compilar. */
-    datosPublicados: (id) => pedir('/rest/v1/rpc/web_datos_publicados', { metodo: 'POST', cuerpo: { p_web: id } }),
+    // ---------- Public (publishable/anon key) ----------
+    /** Published texts of a site ({ es: {…}, en: {…} }) or null. Used by the build. */
+    publishedContent: (siteId) => request('/rest/v1/rpc/published_content', { method: 'POST', body: { p_site: siteId } }),
 
-    // ---------- Sesión del cliente (panel) ----------
-    entrar: (email, password) => pedir('/auth/v1/token?grant_type=password', { metodo: 'POST', cuerpo: { email, password } }),
-    refrescar: (refreshToken) => pedir('/auth/v1/token?grant_type=refresh_token', { metodo: 'POST', cuerpo: { refresh_token: refreshToken } }),
-    salir: (token) => pedir('/auth/v1/logout', { metodo: 'POST', cuerpo: {}, token }),
-    cambiarClave: (token, password) => pedir('/auth/v1/user', { metodo: 'PUT', cuerpo: { password }, token }),
+    // ---------- Client session (panel) ----------
+    signIn: (email, password) => request('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } }),
+    refreshSession: (refreshToken) => request('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: refreshToken } }),
+    signOut: (token) => request('/auth/v1/logout', { method: 'POST', body: {}, token }),
+    changePassword: (token, password) => request('/auth/v1/user', { method: 'PUT', body: { password }, token }),
 
-    /** Fila de la web si el usuario es admin de ella (si no, null: la RLS la oculta). */
-    async leerWeb(token, id) {
-      const filas = await pedir(`/rest/v1/web_sitios?${web(id)}&select=nombre,borrador,publicado_en,actualizado_en`, { token });
-      return filas[0] ?? null;
+    /** The site row if the user is one of its admins (otherwise null: row level security hides it). */
+    async getSite(token, siteId) {
+      const rows = await request(`/rest/v1/sites?${bySite(siteId)}&select=${SITE_COLUMNS}`, { token });
+      return rows[0] ?? null;
     },
-    async guardarBorrador(token, id, borrador) {
-      const filas = await pedir(`/rest/v1/web_sitios?${web(id)}`, {
-        metodo: 'PATCH', cuerpo: { borrador }, token, cabeceras: { Prefer: 'return=representation' },
+    async saveDraft(token, siteId, draft) {
+      const rows = await request(`/rest/v1/sites?${bySite(siteId)}&select=${SITE_COLUMNS}`, {
+        method: 'PATCH', body: { draft }, token, headers: { Prefer: 'return=representation' },
       });
-      return filas[0] ?? null;
+      return rows[0] ?? null;
     },
-    /** Copia el borrador a publicado y lanza la recompilación. Devuelve la fecha de publicación. */
-    publicar: (token, id) => pedir('/rest/v1/rpc/web_publicar', { metodo: 'POST', cuerpo: { p_web: id }, token }),
+    /** Copies the draft to published and triggers a rebuild. Returns the publication date. */
+    publish: (token, siteId) => request('/rest/v1/rpc/publish', { method: 'POST', body: { p_site: siteId }, token }),
 
-    // ---------- Administración (clave secret/service_role: SOLO scripts locales) ----------
-    async existeWeb(id) {
-      return (await pedir(`/rest/v1/web_sitios?${web(id)}&select=id`)).length > 0;
+    // ---------- Administration (secret/service_role key: local scripts ONLY) ----------
+    async siteExists(siteId) {
+      return (await request(`/rest/v1/sites?${bySite(siteId)}&select=id`)).length > 0;
     },
-    crearWeb: (fila) => pedir('/rest/v1/web_sitios', { metodo: 'POST', cuerpo: fila }),
-    guardarDeployHook: (id, url) => pedir('/rest/v1/web_privado', {
-      metodo: 'POST', cuerpo: { web_id: id, deploy_hook: url }, cabeceras: { Prefer: 'resolution=merge-duplicates' },
+    createSite: ({ id, name, texts }) => request('/rest/v1/sites', { method: 'POST', body: { id, name, draft: texts, published: texts } }),
+    saveDeployHook: (siteId, hookUrl) => request('/rest/v1/deploy_hooks', {
+      method: 'POST', body: { site_id: siteId, url: hookUrl }, headers: { Prefer: 'resolution=merge-duplicates' },
     }),
-    crearUsuario: (email, password) => pedir('/auth/v1/admin/users', { metodo: 'POST', cuerpo: { email, password, email_confirm: true } }),
-    async buscarUsuario(email) {
-      for (let pagina = 1; ; pagina++) {
-        const { users = [] } = await pedir(`/auth/v1/admin/users?page=${pagina}&per_page=1000`);
-        const usuario = users.find((u) => u.email?.toLowerCase() === email.toLowerCase());
-        if (usuario || users.length < 1000) return usuario ?? null;
+    createUser: (email, password) => request('/auth/v1/admin/users', { method: 'POST', body: { email, password, email_confirm: true } }),
+    async findUser(email) {
+      for (let page = 1; ; page++) {
+        const { users = [] } = await request(`/auth/v1/admin/users?page=${page}&per_page=1000`);
+        const user = users.find((u) => u.email?.toLowerCase() === email.toLowerCase());
+        if (user || users.length < 1000) return user ?? null;
       }
     },
-    darAcceso: (id, userId) => pedir('/rest/v1/web_admins', {
-      metodo: 'POST', cuerpo: { web_id: id, user_id: userId }, cabeceras: { Prefer: 'resolution=ignore-duplicates' },
+    grantAccess: (siteId, userId) => request('/rest/v1/admins', {
+      method: 'POST', body: { site_id: siteId, user_id: userId }, headers: { Prefer: 'resolution=ignore-duplicates' },
     }),
   };
 }

@@ -164,28 +164,28 @@ El cliente entra en `https://su-web/admin` con su email y contraseña y edita **
 2. Pulsa **Publicar en la web**: el borrador pasa a "publicado" y Supabase llama al *deploy hook* de Cloudflare Pages.
 3. Cloudflare recompila la web; al compilar, la integración lee los textos publicados y los aplica sobre el `negocio.json` del repo. En 1–2 minutos está en línea.
 
-Si Supabase no responde al compilar, la compilación **falla a propósito** y Cloudflare mantiene la versión anterior (mejor eso que publicar textos viejos). Los campos editables están en `plantilla/admin/campos.mjs` y **todas las llamadas a Supabase en `plantilla/admin/supabase.mjs`** (los usan el panel, la compilación y el alta).
+Si Supabase no responde al compilar, la compilación **falla a propósito** y Cloudflare mantiene la versión anterior (mejor eso que publicar textos viejos). Los campos editables están en `plantilla/admin/fields.mjs` y **todas las llamadas a Supabase en `plantilla/admin/supabase.mjs`** (los usan el panel, la compilación —`plantilla/admin/build.mjs`— y el alta). El código del panel está en inglés; lo que ve el cliente, en español.
 
 ### Puesta en marcha (una vez)
 
-1. En tu proyecto de Supabase, **SQL Editor** → pega y ejecuta [`supabase/esquema.sql`](supabase/esquema.sql). Crea las tablas `web_sitios`, `web_admins`, `web_privado` (con prefijo `web_` para convivir con lo que ya tengas) con RLS: cada usuario solo ve y edita el borrador de sus webs.
-2. Ten a mano de *Project Settings → API Keys*: la **URL del proyecto**, la **publishable key** (`sb_publishable_…`, pública) y la **secret key** (`sb_secret_…`, secreta: solo en tu ordenador, nunca en un repo ni en un chat). Valen también las antiguas *anon* y *service_role*.
-3. Recomendado: en *Authentication → Sign In / Providers* desactiva **Allow new users to sign up** (las cuentas las creas tú con el script).
+1. En tu proyecto de Supabase, **SQL Editor** → pega y ejecuta [`supabase/schema.sql`](supabase/schema.sql). Crea el esquema de Postgres **`web`** (separado de `public` y de lo que ya tengas) con las tablas `sites`, `admins` y `deploy_hooks`, protegidas con RLS: cada usuario solo ve y edita el borrador de sus webs.
+2. **Project Settings → Data API → Exposed schemas**: añade `web` y guarda. Sin esto la API responde que el esquema no existe.
+3. Ten a mano de *Project Settings → API Keys*: la **URL del proyecto**, la **publishable key** (`sb_publishable_…`, pública) y la **secret key** (`sb_secret_…`, secreta: solo en tu ordenador, nunca en un repo ni en un chat). Valen también las antiguas *anon* y *service_role*.
+4. Recomendado: en *Authentication → Sign In / Providers* desactiva **Allow new users to sign up** (las cuentas las creas tú con el script).
 
 ### Activar el panel en un cliente
 
 1. En Cloudflare Pages → el proyecto del cliente → *Settings → Builds → Deploy hooks* → **Add deploy hook** (rama `main`). Copia la URL.
-2. Desde esta carpeta:
+2. Desde esta carpeta, con las claves en un fichero `.env` (git lo ignora) con `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` y `SUPABASE_SECRET_KEY`:
    ```bash
-   SUPABASE_URL=https://xxxx.supabase.co SUPABASE_PUBLISHABLE_KEY=sb_publishable_… SUPABASE_SECRET_KEY=sb_secret_… \
-     node scripts/alta-panel.mjs ../peluqueria-lola-web cliente@correo.es --hook https://api.cloudflare.com/…
+   node --env-file=.env scripts/admin-setup.mjs ../peluqueria-lola-web cliente@correo.es --hook https://api.cloudflare.com/…
    ```
    Añade el bloque `admin` al `negocio.json` del cliente, sube sus textos actuales a Supabase, guarda el deploy hook, crea el usuario con una **contraseña aleatoria** (la imprime) y le da acceso. Se puede repetir: no pisa textos ni contraseñas existentes. Para dar acceso a otra persona, repítelo con su email.
 3. En el repo del cliente: `git commit -am "Activar panel" && git push`. Cloudflare publica `/admin`.
 4. Entrégale al cliente la dirección `/admin`, su email y la contraseña (en persona); puede cambiarla en el panel.
 
 ```json
-"admin": { "supabaseUrl": "https://xxxx.supabase.co", "supabaseKey": "sb_publishable_…", "web": "peluqueria-lola" }
+"admin": { "supabaseUrl": "https://xxxx.supabase.co", "supabaseKey": "sb_publishable_…", "site": "peluqueria-lola" }
 ```
 
 - **Desde que el panel está activo, los textos buenos están en Supabase**, no en el `negocio.json` del repo (que queda como respaldo y para el resto de datos). Si cambias un texto en el repo, no se verá: cámbialo en el panel.
