@@ -172,6 +172,7 @@ cp node_modules/business-web-template/plantilla/components/Hero.astro src/compon
 
 y edítala. Los componentes copiados siguen funcionando porque importan con `@plantilla/…` (siempre la plantilla) y `@tema/…` (la versión del cliente si existe, si no la de la plantilla). Para leer los datos se usa `ctx(Astro)` de `@plantilla/lib/negocio`: es el **contrato** entre plantilla y webs, y cambiarlo de forma incompatible es una versión mayor.
 
+- Todos los estilos de la plantilla están en la capa CSS `@layer plantilla`, así que **cualquier regla de `web.css` gana** sin importar la especificidad: basta con `.hero h1 { … }`.
 - Un componente sustituido **ya no recibe las mejoras** de la plantilla en esa sección: sustituye solo lo que da personalidad (portada, cabecera…) y deja el resto.
 - Al compilar, el log muestra `Diseño propio: …` con lo que el cliente sustituye. Si añades un fichero con `npm run dev` en marcha, reinícialo.
 - `scripts/nuevo-cliente.sh` crea `src/styles/web.css` vacío con instrucciones. Sigue la guía [`docs/estetica.md`](docs/estetica.md).

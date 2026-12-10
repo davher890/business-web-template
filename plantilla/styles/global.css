@@ -1,4 +1,7 @@
 /* Estilos base. Los colores y fuentes llegan como variables desde negocio.json (ver Base.astro). */
+/* Everything in the template is in the "plantilla" cascade layer: the client's src/styles/web.css
+   (unlayered) always wins, whatever the selector specificity. */
+@layer plantilla {
 *, *::before, *::after { box-sizing: border-box; }
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -135,4 +138,5 @@ a:hover { text-decoration-thickness: 2px; }
 .banda-muestra {
   margin: 0; padding: .5rem 1rem; text-align: center; font-size: .9rem; font-weight: 600;
   background: #1f1f1f; color: #fff;
+}
 }

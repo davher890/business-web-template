@@ -17,9 +17,11 @@ const { n, t } = ctx(Astro);
 </section>
 
 <style>
+  @layer plantilla {
   .horario { max-width: 32rem; margin: 0; }
   .horario > div { padding-block: .6rem; border-bottom: 1px solid color-mix(in srgb, var(--texto) 10%, transparent); }
   .horario > div:last-child { border-bottom: 0; }
   dt { font-weight: 600; }
   dd { margin: 0; text-align: right; }
+  }
 </style>

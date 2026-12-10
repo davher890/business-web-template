@@ -60,10 +60,12 @@ const urlGracias = new URL(ruta('/gracias'), Astro.site).href;
 </section>
 
 <style>
+  @layer plantilla {
   .contacto { display: grid; gap: 2rem; align-items: start; }
   @media (min-width: 50rem) { .contacto { grid-template-columns: 1fr 1.2fr; } }
   .email { margin-top: 1.25rem; }
   .opcional { font-weight: 400; opacity: .75; }
   .formulario { background: var(--fondo); }
   .formulario .aviso { margin: 1.25rem 0 0; }
+  }
 </style>

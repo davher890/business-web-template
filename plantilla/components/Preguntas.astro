@@ -20,9 +20,11 @@ const preguntas = n.preguntas ?? [];
 )}
 
 <style>
+  @layer plantilla {
   .preguntas { display: grid; gap: .75rem; max-width: 48rem; }
   summary { cursor: pointer; font-weight: 600; list-style-position: outside; padding-left: .25rem; }
   summary::marker { color: var(--primario); }
   details[open] summary { margin-bottom: .5rem; }
   details p { margin: 0; }
+  }
 </style>

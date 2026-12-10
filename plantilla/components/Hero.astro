@@ -20,6 +20,7 @@ const { n, c, t, telHref, waHref } = ctx(Astro);
 </section>
 
 <style>
+  @layer plantilla {
   .hero { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: var(--primario); min-height: min(86vh, 44rem); display: grid; align-items: end; }
   .hero__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -3; }
   /* Atmósfera: oscurecido para leer el texto + resplandor del color de acento + textura (si hay patrón). */
@@ -53,4 +54,5 @@ const { n, c, t, telHref, waHref } = ctx(Astro);
   }
   @keyframes hero-entrar { from { opacity: 0; transform: translateY(1.25rem); } }
   @keyframes hero-foto { from { opacity: .4; transform: scale(1.08); } }
+  }
 </style>

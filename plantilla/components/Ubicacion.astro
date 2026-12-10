@@ -30,8 +30,10 @@ const { n, c, t, direccionCompleta, mapaEmbed, mapaEnlace } = ctx(Astro);
 </section>
 
 <style>
+  @layer plantilla {
   .ubicacion { display: grid; gap: 2rem; align-items: center; }
   @media (min-width: 50rem) { .ubicacion { grid-template-columns: 1fr 1.4fr; } }
   .direccion { font-size: 1.15rem; }
   .mapa { width: 100%; height: 22rem; border: 0; border-radius: 1rem; background: var(--fondo-alt); }
+  }
 </style>
