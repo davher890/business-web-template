@@ -10,6 +10,8 @@ export interface Foto { src: string; alt: string }
 
 export interface Negocio {
   web: { url: string; paquete: 'basico' | 'negocio'; idiomas?: string[]; idioma?: string; muestra?: boolean };
+  /** Panel de administración (/admin) con Supabase. Ver supabase/esquema.sql y el README. */
+  admin?: { supabaseUrl: string; /** Clave publishable (o anon): es pública. */ supabaseKey: string; web: string };
   negocio: {
     nombre: string; eslogan: string; descripcion: string; tipoSchema: string;
     logo?: string; fotoPortada?: string;

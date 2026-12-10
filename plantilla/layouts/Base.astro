@@ -87,7 +87,7 @@ const jsonLd = {
       <link rel="preload" href={f.archivo} as="font" type="font/woff2" crossorigin />
     ))}
     <style is:inline set:html={variables}></style>
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)}></script>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
 
     {n.analytics.cloudflareToken && !import.meta.env.DEV && (
       <script
