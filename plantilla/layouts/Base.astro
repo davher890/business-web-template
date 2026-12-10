@@ -25,7 +25,11 @@ const alternativas = multiidioma && traducible
   : [];
 
 const e = n.estilo;
-const variables = `:root{--primario:${e.primario};--primario-texto:${e.primarioTexto};--acento:${e.acento};--fondo:${e.fondo};--fondo-alt:${e.fondoAlt};--texto:${e.texto};--fuente-titulos:${e.fuenteTitulos};--fuente-texto:${e.fuenteTexto};}`;
+const fuentes = e.fuentes ?? [];
+const fontFaces = fuentes
+  .map((f) => `@font-face{font-family:'${f.familia}';src:url('${f.archivo}') format('woff2');font-weight:${f.peso ?? '100 900'};font-style:${f.estilo ?? 'normal'};font-display:swap;}`)
+  .join('');
+const variables = fontFaces + `:root{--primario:${e.primario};--primario-texto:${e.primarioTexto};--acento:${e.acento};--fondo:${e.fondo};--fondo-alt:${e.fondoAlt};--texto:${e.texto};--fuente-titulos:${e.fuenteTitulos};--fuente-texto:${e.fuenteTexto};}`;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -79,6 +83,9 @@ const jsonLd = {
     {imagenOg && <meta property="og:image" content={imagenOg} />}
     <meta name="twitter:card" content="summary_large_image" />
 
+    {fuentes.filter((f) => (f.estilo ?? 'normal') === 'normal').map((f) => (
+      <link rel="preload" href={f.archivo} as="font" type="font/woff2" crossorigin />
+    ))}
     <style is:inline set:html={variables}></style>
     <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)}></script>
 
@@ -91,7 +98,7 @@ const jsonLd = {
       ></script>
     )}
   </head>
-  <body>
+  <body data-patron={e.patron && e.patron !== 'ninguno' ? e.patron : undefined}>
     <a class="saltar" href="#contenido">{t.saltar}</a>
     {esMuestra && <p class="banda-muestra" role="note">{t.muestra(n.negocio.nombre)}</p>}
     <Cabecera traducible={traducible} />

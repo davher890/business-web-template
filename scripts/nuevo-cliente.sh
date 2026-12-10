@@ -11,7 +11,7 @@ DESTINO="$(dirname "$PLANTILLA")/$NOMBRE"
 mkdir -p "$DESTINO/src" "$DESTINO/public"
 cp -R "$PLANTILLA/starter/." "$DESTINO/"
 cp -R "$PLANTILLA/src/data" "$DESTINO/src/"            # datos de ejemplo para editar
-cp -R "$PLANTILLA/public/fotos" "$DESTINO/public/"     # fotos de marcador
+cp -R "$PLANTILLA/public/fotos" "$PLANTILLA/public/fuentes" "$DESTINO/public/"  # fotos de marcador y fuentes de la demo
 sed -i '' "s/NOMBRE-CLIENTE/$NOMBRE/" "$DESTINO/package.json"
 sed -i '' "s/NOMBRE-COMERCIO/$COMERCIO/" "$DESTINO/README.md"
 # Los datos de ejemplo no deben llevar las claves de la demo

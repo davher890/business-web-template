@@ -30,6 +30,10 @@ export interface Negocio {
   estilo: {
     primario: string; primarioTexto: string; acento: string; fondo: string;
     fondoAlt: string; texto: string; fuenteTitulos: string; fuenteTexto: string;
+    /** Fuentes alojadas en la propia web (public/fuentes/*.woff2). Nunca enlazar a Google Fonts. */
+    fuentes?: { familia: string; archivo: string; peso?: string; estilo?: 'normal' | 'italic' }[];
+    /** Textura de fondo para la portada y las secciones alternas. */
+    patron?: 'ninguno' | 'puntos' | 'lineas' | 'cuadricula' | 'grano';
   };
   formulario: { web3formsKey: string; asunto: string };
   analytics: { cloudflareToken: string };

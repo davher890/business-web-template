@@ -74,6 +74,9 @@ Las secciones opcionales (carta, galería, destacados, reservas, redes, reseñas
    - `preguntas` (opcional): preguntas frecuentes `[{pregunta, respuesta}]`; se muestran desplegables sin JS.
    - `servicios` o `carta` (para restaurantes puedes dejar `servicios: []` y rellenar `carta`).
    - `estilo`: colores de la marca. Comprueba el contraste de `primarioTexto` sobre `primario` y de `texto` sobre `fondo` (mínimo 4.5:1, p. ej. con https://webaim.org/resources/contrastchecker/).
+     Cada cliente debe tener **su propia identidad** (ver la guía [`docs/estetica.md`](docs/estetica.md)): paleta con un color dominante y un acento marcado, y tipografías con carácter.
+   - `estilo.fuentes` (opcional): fuentes **alojadas en la propia web**, nunca enlazadas a Google Fonts (RGPD). Copia los `.woff2` (subconjunto *latin*) a `public/fuentes/` con su licencia OFL y decláralas: `[{ "familia": "Bodoni Moda", "archivo": "/fuentes/bodoni-moda.woff2", "peso": "400 900" }]` (`"estilo": "italic"` para la cursiva). Luego úsalas en `fuenteTitulos` / `fuenteTexto` con una alternativa: `"'Bodoni Moda', Georgia, serif"`. Las fuentes de Google se pueden bajar de [Fontsource](https://fontsource.org) (`npm pack @fontsource-variable/<fuente>` y coger `files/*-latin-*.woff2`). Máximo dos familias.
+   - `estilo.patron` (opcional): textura de la portada y de las secciones alternas: `ninguno` (por defecto), `puntos`, `lineas`, `cuadricula` o `grano`.
    - `legal`: datos del titular para el aviso legal y la privacidad.
 3. **Sustituye las fotos** de `public/fotos/` (puedes usar `.jpg`/`.webp` y actualizar las rutas en el JSON):
    - Portada: 1600×900 aprox., < 300 KB.

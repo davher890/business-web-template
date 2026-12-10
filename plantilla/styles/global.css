@@ -16,9 +16,10 @@ body {
 img, iframe { max-width: 100%; display: block; }
 img { height: auto; }
 
-h1, h2, h3 { font-family: var(--fuente-titulos); line-height: 1.2; margin: 0 0 .5em; }
+h1, h2, h3 { font-family: var(--fuente-titulos); line-height: 1.15; margin: 0 0 .5em; text-wrap: balance; }
 h1 { font-size: clamp(2rem, 6vw, 3.25rem); }
-h2 { font-size: clamp(1.6rem, 4.5vw, 2.25rem); }
+h2 { font-size: clamp(1.9rem, 5.5vw, 3rem); letter-spacing: -.01em; }
+.seccion h2[id$="-titulo"]::before { content: ''; display: block; width: 2.5rem; height: 3px; margin-bottom: 1rem; background: var(--acento); }
 h3 { font-size: 1.2rem; }
 p { margin: 0 0 1em; }
 
@@ -33,7 +34,39 @@ a:hover { text-decoration-thickness: 2px; }
 
 .contenedor { width: min(100% - 2rem, 70rem); margin-inline: auto; }
 .seccion { padding-block: clamp(3rem, 8vw, 5rem); scroll-margin-top: 4.5rem; }
-.seccion--alt { background: var(--fondo-alt); }
+.seccion--alt { background: var(--patron, none), var(--fondo-alt); }
+
+/* Texturas de fondo (estilo.patron). --patron se usa en secciones alternas; --patron-claro sobre la portada. */
+[data-patron="puntos"] {
+  --patron: radial-gradient(color-mix(in srgb, var(--texto) 14%, transparent) 1px, transparent 1.6px) 0 0 / 1.1rem 1.1rem;
+  --patron-claro: radial-gradient(rgb(255 255 255 / .22) 1px, transparent 1.6px) 0 0 / 1.1rem 1.1rem;
+}
+[data-patron="lineas"] {
+  --patron: repeating-linear-gradient(135deg, color-mix(in srgb, var(--texto) 7%, transparent) 0 1px, transparent 1px 14px);
+  --patron-claro: repeating-linear-gradient(135deg, rgb(255 255 255 / .12) 0 1px, transparent 1px 14px);
+}
+[data-patron="cuadricula"] {
+  --patron: linear-gradient(color-mix(in srgb, var(--texto) 7%, transparent) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+            linear-gradient(90deg, color-mix(in srgb, var(--texto) 7%, transparent) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem;
+  --patron-claro: linear-gradient(rgb(255 255 255 / .1) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+                  linear-gradient(90deg, rgb(255 255 255 / .1) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem;
+}
+[data-patron="grano"] {
+  --patron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --patron-claro: var(--patron);
+}
+
+/* Aparición suave de las secciones al hacer scroll (solo CSS; los navegadores sin soporte la ignoran). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .seccion > .contenedor > * {
+      animation: aparecer linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+@keyframes aparecer { from { opacity: 0; transform: translateY(1.5rem); } }
 .seccion__intro { max-width: 40rem; margin-bottom: 2rem; }
 
 .saltar {
@@ -60,7 +93,7 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .boton:hover { filter: brightness(1.1); transform: translateY(-1px); }
 .boton--secundario { background: transparent; color: var(--primario); }
-.boton--claro { background: #fff; color: var(--texto); border-color: #fff; }
+.boton--claro { background: #fff; color: #1a1a1a; border-color: #fff; }
 .boton--contorno-claro { background: transparent; color: #fff; border-color: #fff; }
 .boton svg { width: 1.25em; height: 1.25em; flex: none; }
 
@@ -69,7 +102,9 @@ a:hover { text-decoration-thickness: 2px; }
 .tarjeta {
   background: var(--fondo); border-radius: 1rem; padding: 1.25rem 1.5rem;
   border: 1px solid color-mix(in srgb, var(--texto) 12%, transparent);
+  transition: border-color .2s ease;
 }
+.tarjeta:hover { border-color: var(--acento); }
 .precio-linea { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .precio { font-weight: 700; color: var(--primario); white-space: nowrap; }
 .tarjeta p { margin: .25rem 0 0; opacity: .85; }
@@ -78,7 +113,7 @@ a:hover { text-decoration-thickness: 2px; }
 .campo { display: grid; gap: .35rem; margin-bottom: 1rem; }
 .campo label { font-weight: 600; }
 .campo input, .campo textarea {
-  font: inherit; color: inherit; background: #fff;
+  font: inherit; color: inherit; background: color-mix(in srgb, var(--fondo) 70%, #fff);
   padding: .75rem 1rem; border-radius: .6rem;
   border: 1.5px solid color-mix(in srgb, var(--texto) 35%, transparent);
   width: 100%;

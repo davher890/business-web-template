@@ -20,11 +20,37 @@ const { n, c, t, telHref, waHref } = ctx(Astro);
 </section>
 
 <style>
-  .hero { position: relative; isolation: isolate; color: #fff; background: var(--primario); min-height: min(80vh, 40rem); display: grid; align-items: end; }
-  .hero__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-  .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(0 0 0 / .78), rgb(0 0 0 / .3) 70%); }
-  .hero__contenido { padding-block: 5rem 3rem; }
-  .hero__barrio { text-transform: uppercase; letter-spacing: .12em; font-size: .85rem; font-weight: 600; margin-bottom: .5rem; }
-  .hero h1 { color: #fff; }
-  .hero__eslogan { font-size: clamp(1.1rem, 3vw, 1.4rem); max-width: 36rem; margin-bottom: 1.75rem; }
+  .hero { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: var(--primario); min-height: min(86vh, 44rem); display: grid; align-items: end; }
+  .hero__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -3; }
+  /* Atmósfera: oscurecido para leer el texto + resplandor del color de acento + textura (si hay patrón). */
+  .hero::after {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background:
+      radial-gradient(ellipse 60% 55% at 92% 8%, color-mix(in srgb, var(--acento) 38%, transparent), transparent 70%),
+      linear-gradient(to top, rgb(0 0 0 / .82), rgb(0 0 0 / .45) 55%, rgb(0 0 0 / .2));
+  }
+  .hero::before { content: ''; position: absolute; inset: 0; z-index: -2; background: var(--patron-claro, none); opacity: .55; }
+  .hero__contenido { padding-block: 6rem 3.5rem; }
+  .hero__barrio {
+    display: inline-flex; align-items: center; gap: .75rem;
+    text-transform: uppercase; letter-spacing: .16em; font-size: .8rem; font-weight: 600; margin-bottom: 1rem;
+  }
+  .hero__barrio::before { content: ''; width: 2.5rem; height: 2px; background: var(--acento); }
+  .hero h1 {
+    color: #fff; font-size: clamp(2.75rem, 10vw, 6rem); line-height: .95; letter-spacing: -.02em;
+    max-width: 14ch; margin-bottom: 1.25rem; text-wrap: balance;
+  }
+  .hero__eslogan { font-size: clamp(1.1rem, 3vw, 1.45rem); max-width: 34rem; margin-bottom: 2rem; text-wrap: pretty; }
+
+  /* Entrada escalonada al cargar (solo CSS; desactivada con movimiento reducido). */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__foto { animation: hero-foto 1.8s cubic-bezier(.2, .7, .2, 1) both; }
+    .hero__contenido > * { animation: hero-entrar .8s cubic-bezier(.2, .7, .2, 1) both; }
+    .hero__contenido > :nth-child(1) { animation-delay: .1s; }
+    .hero__contenido > :nth-child(2) { animation-delay: .22s; }
+    .hero__contenido > :nth-child(3) { animation-delay: .36s; }
+    .hero__contenido > :nth-child(4) { animation-delay: .5s; }
+  }
+  @keyframes hero-entrar { from { opacity: 0; transform: translateY(1.25rem); } }
+  @keyframes hero-foto { from { opacity: .4; transform: scale(1.08); } }
 </style>

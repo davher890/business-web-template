@@ -2,7 +2,10 @@
   "web": {
     "url": "https://business-web-template-3nu.pages.dev",
     "paquete": "negocio",
-    "idiomas": ["es", "en"],
+    "idiomas": [
+      "es",
+      "en"
+    ],
     "muestra": false
   },
   "negocio": {
@@ -29,25 +32,73 @@
     "facebook": ""
   },
   "horario": [
-    { "dias": "Martes a viernes", "horas": "10:00 – 20:00" },
-    { "dias": "Sábado", "horas": "9:30 – 14:30" },
-    { "dias": "Domingo y lunes", "horas": "Cerrado" }
+    {
+      "dias": "Martes a viernes",
+      "horas": "10:00 – 20:00"
+    },
+    {
+      "dias": "Sábado",
+      "horas": "9:30 – 14:30"
+    },
+    {
+      "dias": "Domingo y lunes",
+      "horas": "Cerrado"
+    }
   ],
-  "horarioSchema": ["Tu-Fr 10:00-20:00", "Sa 09:30-14:30"],
+  "horarioSchema": [
+    "Tu-Fr 10:00-20:00",
+    "Sa 09:30-14:30"
+  ],
   "servicios": [
-    { "nombre": "Corte de señora", "descripcion": "Lavado, corte y secado.", "precio": "25 €" },
-    { "nombre": "Corte de caballero", "descripcion": "Corte a tijera o máquina con lavado.", "precio": "15 €" },
-    { "nombre": "Corte infantil", "descripcion": "Hasta 12 años.", "precio": "12 €" },
-    { "nombre": "Color", "descripcion": "Tinte completo con productos sin amoniaco.", "precio": "desde 35 €" },
-    { "nombre": "Mechas", "descripcion": "Mechas, balayage o babylights.", "precio": "desde 50 €" },
-    { "nombre": "Peinado para eventos", "descripcion": "Recogidos y peinados para bodas y celebraciones.", "precio": "desde 30 €" }
+    {
+      "nombre": "Corte de señora",
+      "descripcion": "Lavado, corte y secado.",
+      "precio": "25 €"
+    },
+    {
+      "nombre": "Corte de caballero",
+      "descripcion": "Corte a tijera o máquina con lavado.",
+      "precio": "15 €"
+    },
+    {
+      "nombre": "Corte infantil",
+      "descripcion": "Hasta 12 años.",
+      "precio": "12 €"
+    },
+    {
+      "nombre": "Color",
+      "descripcion": "Tinte completo con productos sin amoniaco.",
+      "precio": "desde 35 €"
+    },
+    {
+      "nombre": "Mechas",
+      "descripcion": "Mechas, balayage o babylights.",
+      "precio": "desde 50 €"
+    },
+    {
+      "nombre": "Peinado para eventos",
+      "descripcion": "Recogidos y peinados para bodas y celebraciones.",
+      "precio": "desde 30 €"
+    }
   ],
   "carta": [],
   "galeria": [
-    { "src": "/fotos/galeria-1.svg", "alt": "Interior de la peluquería con los tocadores" },
-    { "src": "/fotos/galeria-2.svg", "alt": "Corte de pelo de señora terminado" },
-    { "src": "/fotos/galeria-3.svg", "alt": "Detalle de mechas balayage" },
-    { "src": "/fotos/galeria-4.svg", "alt": "Zona de lavado de cabezas" }
+    {
+      "src": "/fotos/galeria-1.svg",
+      "alt": "Interior de la peluquería con los tocadores"
+    },
+    {
+      "src": "/fotos/galeria-2.svg",
+      "alt": "Corte de pelo de señora terminado"
+    },
+    {
+      "src": "/fotos/galeria-3.svg",
+      "alt": "Detalle de mechas balayage"
+    },
+    {
+      "src": "/fotos/galeria-4.svg",
+      "alt": "Zona de lavado de cabezas"
+    }
   ],
   "destacados": [
     "Más de 10 años en el barrio",
@@ -56,18 +107,43 @@
     "Accesible y con zona infantil"
   ],
   "preguntas": [
-    { "pregunta": "¿Hace falta pedir cita?", "respuesta": "Recomendamos pedir cita por WhatsApp o en la web de reservas, pero si hay hueco te atendemos sin cita." },
-    { "pregunta": "¿Cortáis el pelo a niños?", "respuesta": "Sí, tenemos corte infantil para menores de 12 años y una zona para que esperen entretenidos." }
+    {
+      "pregunta": "¿Hace falta pedir cita?",
+      "respuesta": "Recomendamos pedir cita por WhatsApp o en la web de reservas, pero si hay hueco te atendemos sin cita."
+    },
+    {
+      "pregunta": "¿Cortáis el pelo a niños?",
+      "respuesta": "Sí, tenemos corte infantil para menores de 12 años y una zona para que esperen entretenidos."
+    }
   ],
   "estilo": {
-    "primario": "#7a2e4a",
-    "primarioTexto": "#ffffff",
-    "acento": "#d9a441",
-    "fondo": "#fffaf7",
-    "fondoAlt": "#f5ebe6",
-    "texto": "#2a1f22",
-    "fuenteTitulos": "Georgia, 'Times New Roman', serif",
-    "fuenteTexto": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    "primario": "#4a1020",
+    "primarioTexto": "#fbf3ea",
+    "acento": "#e0532f",
+    "fondo": "#f6efe6",
+    "fondoAlt": "#ecdfd0",
+    "texto": "#211819",
+    "fuenteTitulos": "'Bodoni Moda', 'Didot', Georgia, serif",
+    "fuenteTexto": "'Schibsted Grotesk', 'Helvetica Neue', sans-serif",
+    "fuentes": [
+      {
+        "familia": "Bodoni Moda",
+        "archivo": "/fuentes/bodoni-moda.woff2",
+        "peso": "400 900"
+      },
+      {
+        "familia": "Bodoni Moda",
+        "archivo": "/fuentes/bodoni-moda-italic.woff2",
+        "peso": "400 900",
+        "estilo": "italic"
+      },
+      {
+        "familia": "Schibsted Grotesk",
+        "archivo": "/fuentes/schibsted-grotesk.woff2",
+        "peso": "400 900"
+      }
+    ],
+    "patron": "lineas"
   },
   "formulario": {
     "web3formsKey": "064f7243-79f5-4d3d-9252-cefdd28e8060",
