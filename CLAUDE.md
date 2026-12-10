@@ -4,7 +4,8 @@
 - Webs para pequeños comercios de barrio (peluquerías, barberías, bares, restaurantes, carnicerías…) de Las Tablas (Madrid), vendidas como freelance.
 - Una sola plantilla reutilizable, distribuida como **paquete npm desde GitHub** (integración de Astro `business-web-template`, repo público `davher890/business-web-template`, esta carpeta).
 - **Cada cliente = repo privado aparte con SOLO datos** (`src/data/negocio*.json`, `public/fotos/`) que depende de `git+https://github.com/davher890/business-web-template.git#semver:^1.0.0`. Repos de cliente: carpetas hermanas `../<comercio>-web`, topic de GitHub `business-web-cliente`.
-- Cambios de diseño/funcionalidad: SIEMPRE aquí en `plantilla/`, nunca en los repos de cliente. Luego versión semver + tag `vX.Y.Z` + `scripts/actualizar-clientes.sh` (ver README, "Publicar una versión").
+- Funcionalidad (datos, idiomas, SEO, legales, formulario, panel) y diseño POR DEFECTO: aquí en `plantilla/`. Luego versión semver + tag `vX.Y.Z` + `scripts/actualizar-clientes.sh` (ver README, "Publicar una versión").
+- Diseño PROPIO de cada web: en su repo (`src/styles/web.css`, y si hace falta `src/components/<X>.astro` o `src/vistas/<X>.astro`, mismas rutas que en `plantilla/`). Lo resuelve `plantilla/theme.mjs`: la plantilla importa lo sobrescribible como `@tema/…` y lo interno como `@plantilla/…` (nunca rutas relativas en components/vistas/layouts, para que se puedan copiar). `ctx(Astro)` es el contrato con los componentes del cliente: cambiarlo de forma incompatible = versión mayor.
 - Clientes nuevos: `scripts/nuevo-cliente.sh <nombre>-web "Nombre"` (usa `starter/`).
 - Paquetes (`web.paquete` en el JSON):
   - `basico`: una sola página (index) con secciones y navegación por anclas (`#servicios`, `#galeria`…).

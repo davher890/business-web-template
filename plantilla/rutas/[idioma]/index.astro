@@ -4,6 +4,6 @@ import { idiomasExtra } from '../../lib/negocio';
 export function getStaticPaths() {
   return idiomasExtra.map((idioma) => ({ params: { idioma } }));
 }
-import Inicio from '../../vistas/Inicio.astro';
+import Inicio from '@tema/vistas/Inicio.astro';
 ---
 <Inicio />

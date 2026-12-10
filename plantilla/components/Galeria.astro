@@ -1,5 +1,5 @@
 ---
-import { ctx } from '../lib/negocio';
+import { ctx } from '@plantilla/lib/negocio';
 const { n, t, tieneGaleria, esNegocio, ruta } = ctx(Astro);
 interface Props { limite?: number; nivel?: 'h1' | 'h2' }
 const { limite, nivel = 'h2' } = Astro.props;

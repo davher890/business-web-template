@@ -1,6 +1,6 @@
 ---
 // Página propia solo en el paquete "negocio". En "basico" redirige al ancla de la portada.
-import Galeria from '../vistas/Galeria.astro';
+import Galeria from '@tema/vistas/Galeria.astro';
 import { ctx } from '../lib/negocio';
 const { esNegocio, tieneGaleria, ruta } = ctx(Astro);
 if (!esNegocio || !tieneGaleria) return Astro.redirect(ruta(tieneGaleria ? '/#galeria' : '/'));

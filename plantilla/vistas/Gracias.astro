@@ -1,6 +1,6 @@
 ---
-import Base from '../layouts/Base.astro';
-import { ctx } from '../lib/negocio';
+import Base from '@plantilla/layouts/Base.astro';
+import { ctx } from '@plantilla/lib/negocio';
 const { n, t, ruta } = ctx(Astro);
 ---
 <Base titulo={t.graciasPagina} noindex>

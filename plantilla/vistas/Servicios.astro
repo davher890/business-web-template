@@ -1,8 +1,8 @@
 ---
-import Base from '../layouts/Base.astro';
-import Servicios from '../components/Servicios.astro';
-import Carta from '../components/Carta.astro';
-import { ctx } from '../lib/negocio';
+import Base from '@plantilla/layouts/Base.astro';
+import Servicios from '@tema/components/Servicios.astro';
+import Carta from '@tema/components/Carta.astro';
+import { ctx } from '@plantilla/lib/negocio';
 const { t, tieneServicios, tieneCarta } = ctx(Astro);
 const titulo = tieneServicios ? t.serviciosYPrecios : t.carta;
 ---

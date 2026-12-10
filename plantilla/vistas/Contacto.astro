@@ -1,9 +1,9 @@
 ---
-import Base from '../layouts/Base.astro';
-import Contacto from '../components/Contacto.astro';
-import Horario from '../components/Horario.astro';
-import Ubicacion from '../components/Ubicacion.astro';
-import { ctx } from '../lib/negocio';
+import Base from '@plantilla/layouts/Base.astro';
+import Contacto from '@tema/components/Contacto.astro';
+import Horario from '@tema/components/Horario.astro';
+import Ubicacion from '@tema/components/Ubicacion.astro';
+import { ctx } from '@plantilla/lib/negocio';
 const { t } = ctx(Astro);
 ---
 <Base titulo={t.contacto}>

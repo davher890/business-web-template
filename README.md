@@ -26,7 +26,7 @@ business-web-template/  (este repo, público)          <cliente>-web/  (un repo 
 └── scripts/          ← nuevo-cliente.sh, actualizar-clientes.sh
 ```
 
-La integración inyecta todas las páginas en el proyecto del cliente, apunta el alias `@negocio` a su `src/data/` y fija `site` desde `web.url`. El cliente no tiene `src/pages`, ni componentes, ni CSS.
+La integración inyecta todas las páginas en el proyecto del cliente, apunta el alias `@negocio` a su `src/data/` y fija `site` desde `web.url`. El cliente no tiene `src/pages`; su diseño propio (CSS y, si quiere, secciones) va en `src/styles/` y `src/components/` (ver *Diseño propio de cada web*).
 
 **Requisitos:** Node.js 18.20.8 o superior (recomendado 22; hay `.nvmrc`), Git, GitHub CLI (`gh`) con sesión iniciada.
 
@@ -154,7 +154,29 @@ Notas:
 
 ---
 
-## 6. Panel de administración para el cliente (opcional)
+## 6. Diseño propio de cada web
+
+La plantilla da la **funcionalidad** (datos, idiomas, SEO, legales, formulario, panel) y un **diseño por defecto**. El diseño de cada web vive **en su propio repo**, para que no se parezcan entre sí:
+
+| En el repo del cliente | Qué hace |
+|---|---|
+| `src/styles/web.css` | Hoja de estilos de esa web. Se carga después de la base: tipografía, maquetación, fondos, animaciones… |
+| `src/components/<Nombre>.astro` | Sustituye una sección de la plantilla (`Hero`, `Cabecera`, `Servicios`, `Pie`…). |
+| `src/vistas/<Página>.astro` | Sustituye una página entera (`Inicio`, `Servicios`, `Galeria`, `Contacto`, `Gracias`), p. ej. para cambiar el orden de las secciones. |
+
+Las rutas son las mismas que en `plantilla/`. Para rehacer la portada:
+
+```bash
+cp node_modules/business-web-template/plantilla/components/Hero.astro src/components/
+```
+
+y edítala. Los componentes copiados siguen funcionando porque importan con `@plantilla/…` (siempre la plantilla) y `@tema/…` (la versión del cliente si existe, si no la de la plantilla). Para leer los datos se usa `ctx(Astro)` de `@plantilla/lib/negocio`: es el **contrato** entre plantilla y webs, y cambiarlo de forma incompatible es una versión mayor.
+
+- Un componente sustituido **ya no recibe las mejoras** de la plantilla en esa sección: sustituye solo lo que da personalidad (portada, cabecera…) y deja el resto.
+- Al compilar, el log muestra `Diseño propio: …` con lo que el cliente sustituye. Si añades un fichero con `npm run dev` en marcha, reinícialo.
+- `scripts/nuevo-cliente.sh` crea `src/styles/web.css` vacío con instrucciones. Sigue la guía [`docs/estetica.md`](docs/estetica.md).
+
+## 7. Panel de administración para el cliente (opcional)
 
 El cliente entra en `https://su-web/admin` con su email y contraseña y edita **los textos**: frase principal, descripción, destacados, contacto (teléfono, WhatsApp, email), horario, servicios, carta y preguntas frecuentes, en cada idioma. Las fotos, colores y datos legales siguen en el repo (de momento).
 
@@ -193,7 +215,7 @@ Si Supabase no responde al compilar, la compilación **falla a propósito** y Cl
 - `/admin` lleva `noindex` y no aparece en el sitemap. Solo existe si el cliente tiene el bloque `admin`.
 - Cada publicación es una compilación en Cloudflare (500 al mes gratis por cuenta); el panel permite como mucho una por minuto.
 
-## 7. Checklist antes de entregar
+## 8. Checklist antes de entregar
 
 - [ ] Si es multiidioma: `negocio.<idioma>.json` revisado por un nativo y con el mismo número/orden de servicios, horario, preguntas… que `negocio.json`.
 - [ ] Textos revisados por el cliente (nombre, eslogan, descripción, servicios, precios, horario). Sin faltas.

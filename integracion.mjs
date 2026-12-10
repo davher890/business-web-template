@@ -3,6 +3,7 @@
 // (páginas, componentes, estilos, sitemap, robots) lo inyecta esta integración.
 import { readFileSync, existsSync } from 'node:fs';
 import { resolveDataDir } from './plantilla/admin/build.mjs';
+import { themePlugin, listOverrides, TEMPLATE_DIR } from './plantilla/theme.mjs';
 import { fileURLToPath } from 'node:url';
 
 const aqui = (ruta) => fileURLToPath(new URL(ruta, import.meta.url));
@@ -42,6 +43,10 @@ export default function plantilla(opciones = {}) {
         }
         const negocio = JSON.parse(readFileSync(ficheroNegocio, 'utf-8'));
 
+        const clientSrc = fileURLToPath(new URL('src/', config.root));
+        const overrides = listOverrides(clientSrc);
+        if (overrides.length) logger.info(`Diseño propio: ${overrides.join(', ')}`);
+
         // Admin panel: texts published in Supabase take precedence over the repo's.
         const finalDataDir = await resolveDataDir({ dataDir: carpetaDatos, cacheDir: config.cacheDir, business: negocio, command, logger });
 
@@ -51,7 +56,14 @@ export default function plantilla(opciones = {}) {
           trailingSlash: 'never',
           build: { format: 'file' },
           vite: {
-            resolve: { alias: { '@negocio': finalDataDir.replace(/\/$/, '') } },
+            resolve: {
+              alias: {
+                '@negocio': finalDataDir.replace(/\/$/, ''),
+                '@plantilla': TEMPLATE_DIR.replace(/\/$/, ''),
+              },
+            },
+            // Per-site design: @tema/… resolves to the client's src/… if it exists (see plantilla/theme.mjs).
+            plugins: [themePlugin(clientSrc)],
             // Los .astro de la plantilla viven en node_modules: que Vite los compile.
             ssr: { noExternal: ['business-web-template'] },
           },

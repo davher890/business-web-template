@@ -1,0 +1,10 @@
+/* Diseño propio de esta web. Se carga DESPUÉS de los estilos base de la plantilla,
+   así que aquí se puede cambiar todo: tipografía, maquetación, fondos, animaciones…
+   Sigue la guía node_modules/business-web-template/docs/estetica.md.
+
+   Colores y fuentes básicos siguen en negocio.json → estilo (variables --primario, --acento,
+   --fondo, --fondo-alt, --texto, --fuente-titulos, --fuente-texto).
+
+   Para rehacer una sección entera, copia su componente a src/components/ y edítalo:
+     cp node_modules/business-web-template/plantilla/components/Hero.astro src/components/
+   (o una página completa a src/vistas/, p. ej. Inicio.astro para cambiar el orden de las secciones). */

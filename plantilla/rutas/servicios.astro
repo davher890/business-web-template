@@ -1,6 +1,6 @@
 ---
 // Página propia solo en el paquete "negocio". En "basico" redirige al ancla de la portada.
-import Servicios from '../vistas/Servicios.astro';
+import Servicios from '@tema/vistas/Servicios.astro';
 import { ctx } from '../lib/negocio';
 const { esNegocio, tieneServicios, tieneCarta, ruta } = ctx(Astro);
 if (!esNegocio || !(tieneServicios || tieneCarta)) return Astro.redirect(ruta('/#servicios'));

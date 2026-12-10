@@ -1,0 +1,3 @@
+/* Default site stylesheet: intentionally empty.
+   Each client repo replaces it with its own src/styles/web.css (loaded after global.css),
+   where that site's design lives. See the README, "Diseño propio de cada web". */
